@@ -1,0 +1,68 @@
+{% set summary = model_result.summary %}
+{% set financing = assumptions.financing %}
+
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-title">Credit Analysis</div>
+    </div>
+
+    <div class="slide-content">
+        <div class="metrics-table">
+            <div class="metrics-row">
+                <div class="metric-box">
+                    <div class="metric-label">Min DSCR</div>
+                    <div class="big-number {% if summary.min_annual_dscr and summary.min_annual_dscr >= financing.target_dscr %}positive{% elif summary.min_annual_dscr and summary.min_annual_dscr < 1.1 %}negative{% endif %}">
+                        {% if summary.min_annual_dscr %}{{ summary.min_annual_dscr | round(2) }}x{% else %}N/A{% endif %}
+                    </div>
+                    <div class="metric-unit">Target: {{ financing.target_dscr }}x</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Avg DSCR</div>
+                    <div class="big-number">
+                        {% if summary.avg_annual_dscr %}{{ summary.avg_annual_dscr | round(2) }}x{% else %}N/A{% endif %}
+                    </div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">LLCR at COD</div>
+                    <div class="big-number {% if summary.llcr_at_cod and summary.llcr_at_cod >= financing.min_llcr %}positive{% elif summary.llcr_at_cod and summary.llcr_at_cod < 1.3 %}negative{% endif %}">
+                        {% if summary.llcr_at_cod %}{{ summary.llcr_at_cod | round(2) }}x{% else %}N/A{% endif %}
+                    </div>
+                    <div class="metric-unit">Min: {{ financing.min_llcr }}x</div>
+                </div>
+            </div>
+        </div>
+
+        {% if config.include_charts and charts.dscr %}
+        <div class="chart-container" style="margin-top: 16pt;">
+            <img src="{{ charts.dscr }}" alt="DSCR by Year" style="max-height: 200pt;">
+            <div class="chart-caption">Debt Service Coverage Ratio by Operating Year</div>
+        </div>
+        {% endif %}
+
+        <h3 style="margin-top: 24pt;">Debt Sizing Constraints</h3>
+        <table class="financial">
+            <thead>
+                <tr>
+                    <th>Constraint</th>
+                    <th class="number">Capacity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for constraint, capacity in summary.debt_capacity_by_constraint.items() %}
+                <tr>
+                    <td>{{ constraint }}</td>
+                    <td class="number">{% if capacity %}${{ (capacity / 1000000) | round(1) }}m{% else %}N/A{% endif %}</td>
+                    <td>{% if constraint == summary.binding_debt_constraint %}<span class="risk-indicator risk-high">BINDING</span>{% else %}-{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="slide-footer">
+        <div>{{ project.code }}</div>
+        <div>Confidential</div>
+        <div>Slide 7</div>
+    </div>
+</div>

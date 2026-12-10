@@ -1,0 +1,65 @@
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-title">Cash Flow Profile</div>
+    </div>
+
+    <div class="slide-content">
+        {% if config.include_charts and charts.cash_flow %}
+        <div class="chart-container">
+            <img src="{{ charts.cash_flow }}" alt="Cash Flow Profile" style="max-height: 280pt;">
+            <div class="chart-caption">CFADS and Debt Service by Operating Year</div>
+        </div>
+        {% endif %}
+
+        <div class="two-columns" style="margin-top: 24pt;">
+            <div class="column">
+                <h3>Revenue Drivers</h3>
+                <table>
+                    <tr>
+                        <td>Contracted</td>
+                        <td class="number">{{ (assumptions.revenue.contracted_share * 100) | round(0) | int }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Toll Price</td>
+                        <td class="number">${{ assumptions.revenue.toll_price_per_kw_month | round(2) }}/kW-mo</td>
+                    </tr>
+                    <tr>
+                        <td>Contract Tenor</td>
+                        <td class="number">{{ assumptions.revenue.contract_tenor_years }} years</td>
+                    </tr>
+                    <tr>
+                        <td>Merchant Revenue</td>
+                        <td class="number">${{ assumptions.revenue.merchant_revenue_per_kw_year | round(0) | int }}/kW-yr</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="column">
+                <h3>Operating Costs</h3>
+                <table>
+                    <tr>
+                        <td>Fixed O&M</td>
+                        <td class="number">${{ assumptions.opex.fixed_om_per_kw_year | round(2) }}/kW-yr</td>
+                    </tr>
+                    <tr>
+                        <td>Insurance</td>
+                        <td class="number">{{ (assumptions.opex.insurance_pct_of_capex * 100) | round(2) }}% capex</td>
+                    </tr>
+                    <tr>
+                        <td>Property Tax</td>
+                        <td class="number">{{ (assumptions.opex.property_tax_pct_of_capex * 100) | round(2) }}% capex</td>
+                    </tr>
+                    <tr>
+                        <td>Escalation</td>
+                        <td class="number">{{ (assumptions.opex.escalation_rate * 100) | round(1) }}%/yr</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-footer">
+        <div>{{ project.code }}</div>
+        <div>Confidential</div>
+        <div>Slide 6</div>
+    </div>
+</div>

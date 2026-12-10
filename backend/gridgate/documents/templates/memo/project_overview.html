@@ -1,0 +1,194 @@
+<h1>Project Overview</h1>
+
+<h2>Project Description</h2>
+<p>
+    {{ project.name }} is a grid-scale battery energy storage system with a nominal capacity of
+    {{ project.power_mw | round(1) }} MW and {{ project.energy_mwh | round(1) }} MWh of energy storage,
+    providing {{ project.duration_hours | round(1) }} hours of duration at full power output.
+</p>
+
+{% set tech = assumptions.technical %}
+{% set schedule = assumptions.schedule %}
+
+<div class="two-columns">
+    <div class="column">
+        <h3>Project Details</h3>
+        <table>
+            <tr>
+                <td><strong>Project Name</strong></td>
+                <td>{{ project.name }}</td>
+            </tr>
+            <tr>
+                <td><strong>Project Code</strong></td>
+                <td>{{ project.code }}</td>
+            </tr>
+            <tr>
+                <td><strong>Developer</strong></td>
+                <td>{{ project.developer or 'Not specified' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Owner</strong></td>
+                <td>{{ project.owner or 'Not specified' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Technology</strong></td>
+                <td>{{ project.technology }}</td>
+            </tr>
+            <tr>
+                <td><strong>Chemistry</strong></td>
+                <td>{{ project.chemistry or 'LFP' }}</td>
+            </tr>
+        </table>
+    </div>
+    <div class="column">
+        <h3>Location</h3>
+        <table>
+            <tr>
+                <td><strong>State</strong></td>
+                <td>{{ project.state or 'Not specified' }}</td>
+            </tr>
+            <tr>
+                <td><strong>County</strong></td>
+                <td>{{ project.county or 'Not specified' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Market/ISO</strong></td>
+                <td>{{ project.market or 'Not specified' }}</td>
+            </tr>
+            <tr>
+                <td><strong>POI</strong></td>
+                <td>{{ project.point_of_interconnection or 'Not specified' }}</td>
+            </tr>
+            {% if project.lat and project.lon %}
+            <tr>
+                <td><strong>Coordinates</strong></td>
+                <td>{{ project.lat | round(4) }}, {{ project.lon | round(4) }}</td>
+            </tr>
+            {% endif %}
+        </table>
+    </div>
+</div>
+
+<h2>Technical Specifications</h2>
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Parameter</th>
+            <th class="number">Value</th>
+            <th>Unit</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Power Capacity</td>
+            <td class="number">{{ tech.power_mw | round(1) }}</td>
+            <td>MW</td>
+        </tr>
+        <tr>
+            <td>Energy Capacity</td>
+            <td class="number">{{ tech.energy_mwh | round(1) }}</td>
+            <td>MWh</td>
+        </tr>
+        <tr>
+            <td>Duration</td>
+            <td class="number">{{ (tech.energy_mwh / tech.power_mw) | round(1) }}</td>
+            <td>hours</td>
+        </tr>
+        <tr>
+            <td>Round-Trip Efficiency</td>
+            <td class="number">{{ (tech.round_trip_efficiency * 100) | round(1) }}</td>
+            <td>%</td>
+        </tr>
+        <tr>
+            <td>Availability</td>
+            <td class="number">{{ (tech.availability * 100) | round(1) }}</td>
+            <td>%</td>
+        </tr>
+        <tr>
+            <td>Cycles per Year</td>
+            <td class="number">{{ tech.cycles_per_year | round(0) | int }}</td>
+            <td>cycles/year</td>
+        </tr>
+        <tr>
+            <td>Annual Degradation</td>
+            <td class="number">{{ (tech.degradation_per_year * 100) | round(2) }}</td>
+            <td>%/year</td>
+        </tr>
+        <tr>
+            <td>Augmentation Mode</td>
+            <td class="number" colspan="2">{{ tech.augmentation_mode }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Development Timeline</h2>
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Phase</th>
+            <th class="number">Duration</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Development Remaining</td>
+            <td class="number">{{ schedule.development_months_remaining }} months</td>
+            <td>From valuation date to financial close</td>
+        </tr>
+        {% if schedule.development_delay_months is defined and schedule.development_delay_months > 0 %}
+        <tr>
+            <td>Development Delay (Scenario)</td>
+            <td class="number">{{ schedule.development_delay_months }} months</td>
+            <td>Additional delay modeled</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <td>Construction Period</td>
+            <td class="number">{{ schedule.construction_months }} months</td>
+            <td>From NTP to COD</td>
+        </tr>
+        <tr>
+            <td>Operating Life</td>
+            <td class="number">{{ schedule.operating_life_years }} years</td>
+            <td>Post-COD operational period</td>
+        </tr>
+        <tr class="total">
+            <td>Expected COD</td>
+            <td class="number" colspan="2">{{ model_result.summary.cod_date }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Development Status</h2>
+<p><strong>Current Stage:</strong> {{ project.stage_label }}</p>
+
+{% if project.queue_id %}
+<p><strong>Queue ID:</strong> {{ project.queue_id }}</p>
+{% endif %}
+
+{% if project.queue_status %}
+<p><strong>Queue Status:</strong> {{ project.queue_status }}</p>
+{% endif %}
+
+{% if capital_at_risk %}
+<h3>Capital Position</h3>
+<table class="financial">
+    <tr>
+        <td>Capital Deployed to Date</td>
+        <td class="number">${{ (capital_at_risk.capital_deployed / 1000000) | round(2) }}m</td>
+    </tr>
+    <tr>
+        <td>Committed (Not Yet Paid)</td>
+        <td class="number">${{ (capital_at_risk.committed_not_yet_paid / 1000000) | round(2) }}m</td>
+    </tr>
+    <tr>
+        <td>Remaining Development Spend</td>
+        <td class="number">${{ (capital_at_risk.remaining_development_spend / 1000000) | round(2) }}m</td>
+    </tr>
+    <tr class="total">
+        <td>Loss if Withdrawn Today</td>
+        <td class="number negative">${{ (capital_at_risk.loss_if_withdrawn_today / 1000000) | round(2) }}m</td>
+    </tr>
+</table>
+{% endif %}

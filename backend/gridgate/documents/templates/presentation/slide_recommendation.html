@@ -1,0 +1,85 @@
+{% set summary = model_result.summary %}
+{% set valuation = model_result.valuation %}
+
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-title">Recommendation</div>
+    </div>
+
+    <div class="slide-content">
+        <div class="exec-summary-box">
+            <h3 style="margin-bottom: 16pt;">Investment Summary</h3>
+            <div class="metrics-table">
+                <div class="metrics-row">
+                    <div class="metric-box" style="background: rgba(255,255,255,0.1); border: none;">
+                        <div class="metric-label">Equity IRR</div>
+                        <div class="metric-value" style="font-size: 24pt;">{% if summary.equity_irr %}{{ (summary.equity_irr * 100) | round(1) }}%{% else %}N/A{% endif %}</div>
+                    </div>
+                    <div class="metric-box" style="background: rgba(255,255,255,0.1); border: none;">
+                        <div class="metric-label">Risk-Adj NPV</div>
+                        <div class="metric-value" style="font-size: 24pt;">${{ (valuation.risk_adjusted_npv / 1000000) | round(1) }}m</div>
+                    </div>
+                    <div class="metric-box" style="background: rgba(255,255,255,0.1); border: none;">
+                        <div class="metric-label">Equity Required</div>
+                        <div class="metric-value" style="font-size: 24pt;">${{ ((summary.total_uses - summary.senior_debt) / 1000000) | round(0) | int }}m</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="two-columns" style="margin-top: 24pt;">
+            <div class="column">
+                <h3>Strengths</h3>
+                <ul>
+                    {% if assumptions.revenue.contracted_share >= 0.5 %}
+                    <li>{{ (assumptions.revenue.contracted_share * 100) | round(0) | int }}% contracted revenue provides cash flow visibility</li>
+                    {% endif %}
+                    {% if summary.min_annual_dscr and summary.min_annual_dscr >= assumptions.financing.target_dscr %}
+                    <li>Strong debt service coverage ({{ summary.min_annual_dscr | round(2) }}x minimum)</li>
+                    {% endif %}
+                    {% if summary.equity_irr and summary.equity_irr >= 0.12 %}
+                    <li>Attractive levered returns ({{ (summary.equity_irr * 100) | round(1) }}% IRR)</li>
+                    {% endif %}
+                    {% if valuation.probability_of_cod and valuation.probability_of_cod >= 0.7 %}
+                    <li>High probability of reaching COD ({{ (valuation.probability_of_cod * 100) | round(0) | int }}%)</li>
+                    {% endif %}
+                    <li>{{ project.power_mw | round(0) | int }} MW scale provides operational efficiency</li>
+                </ul>
+            </div>
+            <div class="column">
+                <h3>Key Considerations</h3>
+                <ul>
+                    {% if assumptions.revenue.contracted_share < 0.5 %}
+                    <li>Significant merchant exposure ({{ ((1 - assumptions.revenue.contracted_share) * 100) | round(0) | int }}% uncontracted)</li>
+                    {% endif %}
+                    {% if summary.min_annual_dscr and summary.min_annual_dscr < assumptions.financing.target_dscr %}
+                    <li>DSCR below target in some years</li>
+                    {% endif %}
+                    {% if valuation.probability_of_cod and valuation.probability_of_cod < 0.7 %}
+                    <li>Development risk ({{ (valuation.probability_of_cod * 100) | round(0) | int }}% completion probability)</li>
+                    {% endif %}
+                    {% if risk_score and risk_score.risk_level in ['high', 'critical'] %}
+                    <li>Elevated risk score ({{ risk_score.overall_score | round(0) | int }}/100)</li>
+                    {% endif %}
+                    <li>Monitor interconnection progress and market conditions</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="callout callout-info" style="margin-top: 24pt;">
+            <strong>Next Steps:</strong>
+            <ul style="margin: 8pt 0 0 0;">
+                <li>Complete technical due diligence and site visit</li>
+                <li>Finalize offtake agreement terms</li>
+                <li>Engage debt arrangers for term sheet</li>
+                <li>Proceed to IC for final approval</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="slide-footer">
+        <div>{{ project.code }}</div>
+        <div>Confidential</div>
+        <div>Slide 10</div>
+    </div>
+</div>

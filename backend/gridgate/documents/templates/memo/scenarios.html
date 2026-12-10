@@ -1,0 +1,222 @@
+<h1>Scenario & Sensitivity Analysis</h1>
+
+{% set summary = model_result.summary %}
+
+<h2>Base Case Summary</h2>
+
+<div class="kpi-grid">
+    <div class="kpi-box">
+        <div class="kpi-label">Equity IRR</div>
+        <div class="kpi-value">{% if summary.equity_irr %}{{ (summary.equity_irr * 100) | round(1) }}%{% else %}N/A{% endif %}</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-label">Equity NPV</div>
+        <div class="kpi-value">${{ (summary.equity_npv / 1000000) | round(1) }}m</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-label">Project IRR</div>
+        <div class="kpi-value">{% if summary.project_irr %}{{ (summary.project_irr * 100) | round(1) }}%{% else %}N/A{% endif %}</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-label">Min DSCR</div>
+        <div class="kpi-value">{% if summary.min_annual_dscr %}{{ summary.min_annual_dscr | round(2) }}x{% else %}N/A{% endif %}</div>
+    </div>
+</div>
+
+{% if scenarios and scenarios.cases %}
+
+<h2>Scenario Analysis</h2>
+
+<p>
+    The following scenarios illustrate the impact of key assumption changes on project returns.
+    Each scenario represents a single variable change from the base case.
+</p>
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Scenario</th>
+            <th class="number">Equity IRR</th>
+            <th class="number">Equity NPV ($m)</th>
+            <th class="number">Project IRR</th>
+            <th class="number">Min DSCR</th>
+            <th class="number">Senior Debt ($m)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for case in scenarios.cases %}
+        <tr {% if case.case == 'base' %}class="total"{% endif %}>
+            <td>{{ case.case | replace('_', ' ') | title }}</td>
+            <td class="number {% if case.equity_irr and summary.equity_irr and case.equity_irr > summary.equity_irr %}positive{% elif case.equity_irr and summary.equity_irr and case.equity_irr < summary.equity_irr %}negative{% endif %}">
+                {% if case.equity_irr %}{{ (case.equity_irr * 100) | round(2) }}%{% else %}N/A{% endif %}
+            </td>
+            <td class="number {% if case.equity_npv > summary.equity_npv %}positive{% elif case.equity_npv < summary.equity_npv %}negative{% endif %}">
+                {{ (case.equity_npv / 1000000) | round(2) }}
+            </td>
+            <td class="number">
+                {% if case.project_irr %}{{ (case.project_irr * 100) | round(2) }}%{% else %}N/A{% endif %}
+            </td>
+            <td class="number">
+                {% if case.min_annual_dscr %}{{ case.min_annual_dscr | round(2) }}x{% else %}N/A{% endif %}
+            </td>
+            <td class="number">
+                {{ (case.senior_debt / 1000000) | round(1) }}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endif %}
+
+{% if tornado_data %}
+
+<h2>Sensitivity Analysis (Tornado Chart)</h2>
+
+<p>
+    The tornado chart shows the impact of ±10-20% changes in key assumptions on equity NPV.
+    Variables are ordered by their impact magnitude.
+</p>
+
+{% if config.include_charts and charts.tornado %}
+<div class="chart-container">
+    <img src="{{ charts.tornado }}" alt="Tornado Sensitivity">
+    <div class="chart-caption">Figure: Sensitivity of Equity NPV to Key Variables</div>
+</div>
+{% endif %}
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Variable</th>
+            <th class="number">Low Case NPV ($m)</th>
+            <th class="number">Base Case NPV ($m)</th>
+            <th class="number">High Case NPV ($m)</th>
+            <th class="number">Impact Range ($m)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in tornado_data[:10] %}
+        <tr>
+            <td>{{ item.variable if item.variable else item.name }}</td>
+            <td class="number {% if item.low and summary.equity_npv and item.low < summary.equity_npv %}negative{% else %}positive{% endif %}">
+                {% if item.low %}{{ (item.low / 1000000) | round(2) }}{% else %}N/A{% endif %}
+            </td>
+            <td class="number">{{ (item.base / 1000000) | round(2) if item.base else (summary.equity_npv / 1000000) | round(2) }}</td>
+            <td class="number {% if item.high and summary.equity_npv and item.high > summary.equity_npv %}positive{% else %}negative{% endif %}">
+                {% if item.high %}{{ (item.high / 1000000) | round(2) }}{% else %}N/A{% endif %}
+            </td>
+            <td class="number">
+                {% if item.high and item.low %}
+                {{ (((item.high or 0) - (item.low or 0)) / 1000000) | abs | round(2) }}
+                {% else %}
+                N/A
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endif %}
+
+{% if delay_data %}
+
+<h2>Development Delay Sensitivity</h2>
+
+<p>
+    Development delays increase costs (carry costs, escalation) and defer revenue, impacting returns.
+    The table below shows the impact of various delay scenarios.
+</p>
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Delay (months)</th>
+            <th class="number">COD Date</th>
+            <th class="number">Equity IRR</th>
+            <th class="number">Equity NPV ($m)</th>
+            <th class="number">Risk-Adj NPV ($m)</th>
+            <th class="number">Additional Dev Spend ($m)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in delay_data %}
+        <tr {% if item.case == 'base' %}class="total"{% endif %}>
+            <td>{{ item.case | replace('delay_', '') | replace('_months', '') if 'delay' in item.case else '0 (Base)' }}</td>
+            <td class="number">{{ item.cod_date }}</td>
+            <td class="number {% if item.equity_irr and summary.equity_irr and item.equity_irr < summary.equity_irr %}negative{% endif %}">
+                {% if item.equity_irr %}{{ (item.equity_irr * 100) | round(2) }}%{% else %}N/A{% endif %}
+            </td>
+            <td class="number {% if item.equity_npv < summary.equity_npv %}negative{% endif %}">
+                {{ (item.equity_npv / 1000000) | round(2) }}
+            </td>
+            <td class="number">
+                {{ (item.risk_adjusted_npv / 1000000) | round(2) if item.risk_adjusted_npv else 'N/A' }}
+            </td>
+            <td class="number {% if item.additional_development_spend and item.additional_development_spend > 0 %}negative{% endif %}">
+                {% if item.additional_development_spend %}
+                {{ (item.additional_development_spend / 1000000) | round(2) }}
+                {% else %}
+                0.00
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endif %}
+
+<h2>Key Sensitivities Summary</h2>
+
+<div class="callout callout-info">
+    <strong>Most Sensitive Variables:</strong>
+    <ul>
+        {% if tornado_data %}
+        {% for item in tornado_data[:3] %}
+        <li><strong>{{ item.variable if item.variable else item.name }}:</strong>
+            {% if item.high and item.low %}
+            Changes of ±10-20% result in NPV range of ${{ ((item.low or 0) / 1000000) | round(1) }}m to ${{ ((item.high or 0) / 1000000) | round(1) }}m
+            {% endif %}
+        </li>
+        {% endfor %}
+        {% else %}
+        <li>Sensitivity analysis not available</li>
+        {% endif %}
+    </ul>
+</div>
+
+<h2>Stress Test Considerations</h2>
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Stress Scenario</th>
+            <th>Key Assumptions</th>
+            <th>Impact Assessment</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Revenue Stress</strong></td>
+            <td>20% decline in merchant revenue; contract counterparty default</td>
+            <td>Monitor DSCR coverage; maintain reserve accounts; diversify offtakers</td>
+        </tr>
+        <tr>
+            <td><strong>Cost Overrun</strong></td>
+            <td>15% increase in EPC cost; interconnection cost escalation</td>
+            <td>Contingency sized at {{ (assumptions.construction.contingency_pct_of_epc * 100) | round(0) | int }}%; equity buffer available</td>
+        </tr>
+        <tr>
+            <td><strong>Delay Scenario</strong></td>
+            <td>12-month development delay; extended permitting</td>
+            <td>Carry costs of ${{ (assumptions.development.carry_cost_per_delay_month / 1000) | round(0) | int }}k/month; reduced NPV</td>
+        </tr>
+        <tr>
+            <td><strong>Interest Rate Rise</strong></td>
+            <td>200bp increase in base rates</td>
+            <td>Reduced debt capacity; higher debt service; potential refinancing risk</td>
+        </tr>
+    </tbody>
+</table>

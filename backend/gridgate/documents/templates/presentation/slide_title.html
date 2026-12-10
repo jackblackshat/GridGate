@@ -1,0 +1,33 @@
+<div class="slide">
+    <div class="slide-content" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+        <div style="margin-bottom: 48pt;">
+            <div style="font-size: 14pt; font-weight: 700; color: #1E3A5F; letter-spacing: 2pt; margin-bottom: 24pt;">
+                {{ config.company_name | upper }}
+            </div>
+            <div style="font-size: 36pt; font-weight: 700; color: #1E3A5F; margin-bottom: 12pt;">
+                Investment Committee Presentation
+            </div>
+            <div style="font-size: 24pt; color: #4A90A4;">
+                {{ project.name }}
+            </div>
+        </div>
+
+        <div style="margin-top: 48pt; font-size: 12pt; color: #666;">
+            <p><strong>{{ project.power_mw | round(1) }} MW / {{ project.energy_mwh | round(1) }} MWh</strong> Battery Storage</p>
+            <p>{{ project.state }}{% if project.market %} | {{ project.market }}{% endif %}</p>
+            <p style="margin-top: 24pt;">{{ generated_at[:10] }}</p>
+        </div>
+
+        {% if project.is_synthetic %}
+        <div class="synthetic-warning" style="margin-top: 48pt; max-width: 400pt;">
+            <strong>Synthetic Data:</strong> Demonstration purposes only
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="slide-footer">
+        <div>{{ config.company_name }}</div>
+        <div>Confidential</div>
+        <div>Slide 1</div>
+    </div>
+</div>

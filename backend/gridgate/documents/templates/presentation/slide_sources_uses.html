@@ -1,0 +1,78 @@
+{% set summary = model_result.summary %}
+
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-title">Sources & Uses</div>
+    </div>
+
+    <div class="slide-content">
+        <div class="two-columns">
+            <div class="column">
+                <h3>Sources of Capital</h3>
+                <table class="financial">
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th class="number">Amount</th>
+                            <th class="number">%</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set total_sources = sources_uses.total_sources %}
+                        {% for source, amount in sources_uses.sources.items() %}
+                        <tr>
+                            <td>{{ source | replace('_', ' ') | title }}</td>
+                            <td class="number">${{ (amount / 1000000) | round(1) }}m</td>
+                            <td class="number">{{ ((amount / total_sources) * 100) | round(0) | int }}%</td>
+                        </tr>
+                        {% endfor %}
+                        <tr class="total">
+                            <td><strong>Total</strong></td>
+                            <td class="number"><strong>${{ (total_sources / 1000000) | round(1) }}m</strong></td>
+                            <td class="number"><strong>100%</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="column">
+                <h3>Uses of Capital</h3>
+                <table class="financial">
+                    <thead>
+                        <tr>
+                            <th>Use</th>
+                            <th class="number">Amount</th>
+                            <th class="number">%</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set total_uses = sources_uses.total_uses %}
+                        {% for use, amount in sources_uses.uses.items() %}
+                        <tr>
+                            <td>{{ use | replace('_', ' ') | title }}</td>
+                            <td class="number">${{ (amount / 1000000) | round(1) }}m</td>
+                            <td class="number">{{ ((amount / total_uses) * 100) | round(0) | int }}%</td>
+                        </tr>
+                        {% endfor %}
+                        <tr class="total">
+                            <td><strong>Total</strong></td>
+                            <td class="number"><strong>${{ (total_uses / 1000000) | round(1) }}m</strong></td>
+                            <td class="number"><strong>100%</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if config.include_charts and charts.sources_uses %}
+        <div class="chart-container" style="margin-top: 24pt;">
+            <img src="{{ charts.sources_uses }}" alt="Sources & Uses" style="max-height: 180pt;">
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="slide-footer">
+        <div>{{ project.code }}</div>
+        <div>Confidential</div>
+        <div>Slide 5</div>
+    </div>
+</div>

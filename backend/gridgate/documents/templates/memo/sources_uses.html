@@ -1,0 +1,171 @@
+<h1>Sources and Uses of Capital</h1>
+
+{% set summary = model_result.summary %}
+
+<h2>Capital Structure</h2>
+
+<div class="metrics-table">
+    <div class="metrics-row">
+        <div class="metric-box">
+            <div class="metric-label">Total Project Cost</div>
+            <div class="metric-value">${{ (summary.total_uses / 1000000) | round(1) }}m</div>
+            <div class="metric-unit">${{ (summary.total_uses / project.power_mw / 1000) | round(0) | int }}/kW</div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">Senior Debt</div>
+            <div class="metric-value">${{ (summary.senior_debt / 1000000) | round(1) }}m</div>
+            <div class="metric-unit">{{ ((summary.senior_debt / summary.total_uses) * 100) | round(0) | int }}% gearing</div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">Total Equity</div>
+            <div class="metric-value">${{ ((summary.total_uses - summary.senior_debt) / 1000000) | round(1) }}m</div>
+            <div class="metric-unit">{{ ((1 - summary.senior_debt / summary.total_uses) * 100) | round(0) | int }}% of capital</div>
+        </div>
+    </div>
+</div>
+
+{% if config.include_charts and charts.sources_uses %}
+<div class="chart-container">
+    <img src="{{ charts.sources_uses }}" alt="Sources and Uses">
+    <div class="chart-caption">Figure: Sources and Uses of Capital</div>
+</div>
+{% endif %}
+
+<div class="two-columns">
+    <div class="column">
+        <h2>Sources of Capital</h2>
+        <table class="financial">
+            <thead>
+                <tr>
+                    <th>Source</th>
+                    <th class="number">Amount (USD)</th>
+                    <th class="number">%</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set total_sources = sources_uses.total_sources %}
+                {% for source, amount in sources_uses.sources.items() %}
+                <tr>
+                    <td>{{ source | replace('_', ' ') | title }}</td>
+                    <td class="number">${{ (amount / 1000000) | round(2) }}m</td>
+                    <td class="number">{{ ((amount / total_sources) * 100) | round(1) }}%</td>
+                </tr>
+                {% endfor %}
+                <tr class="total">
+                    <td><strong>Total Sources</strong></td>
+                    <td class="number"><strong>${{ (total_sources / 1000000) | round(2) }}m</strong></td>
+                    <td class="number"><strong>100%</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="column">
+        <h2>Uses of Capital</h2>
+        <table class="financial">
+            <thead>
+                <tr>
+                    <th>Use</th>
+                    <th class="number">Amount (USD)</th>
+                    <th class="number">%</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set total_uses = sources_uses.total_uses %}
+                {% for use, amount in sources_uses.uses.items() %}
+                <tr>
+                    <td>{{ use | replace('_', ' ') | title }}</td>
+                    <td class="number">${{ (amount / 1000000) | round(2) }}m</td>
+                    <td class="number">{{ ((amount / total_uses) * 100) | round(1) }}%</td>
+                </tr>
+                {% endfor %}
+                <tr class="total">
+                    <td><strong>Total Uses</strong></td>
+                    <td class="number"><strong>${{ (total_uses / 1000000) | round(2) }}m</strong></td>
+                    <td class="number"><strong>100%</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<h2>Debt Sizing Analysis</h2>
+
+<p>
+    Senior debt capacity is determined by the most restrictive of four constraints.
+    The binding constraint for this project is <strong>{{ summary.binding_debt_constraint or 'N/A' }}</strong>.
+</p>
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Constraint</th>
+            <th class="number">Debt Capacity</th>
+            <th class="number">Implied Gearing</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for constraint, capacity in summary.debt_capacity_by_constraint.items() %}
+        <tr>
+            <td>{{ constraint }}</td>
+            <td class="number">{% if capacity %}${{ (capacity / 1000000) | round(2) }}m{% else %}N/A{% endif %}</td>
+            <td class="number">{% if capacity %}{{ ((capacity / summary.total_uses) * 100) | round(1) }}%{% else %}N/A{% endif %}</td>
+            <td>
+                {% if constraint == summary.binding_debt_constraint %}
+                <span class="risk-indicator risk-high">BINDING</span>
+                {% else %}
+                -
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        <tr class="total">
+            <td><strong>Senior Debt (Actual)</strong></td>
+            <td class="number"><strong>${{ (summary.senior_debt / 1000000) | round(2) }}m</strong></td>
+            <td class="number"><strong>{{ ((summary.senior_debt / summary.total_uses) * 100) | round(1) }}%</strong></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Construction Cost Breakdown</h2>
+
+{% set construction = assumptions.construction %}
+{% set hard_cost = construction.epc_price * (1 + construction.contingency_pct_of_epc) + construction.interconnection_upgrades + construction.owner_costs %}
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Category</th>
+            <th class="number">Amount (USD)</th>
+            <th class="number">$/kW</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>EPC Price</td>
+            <td class="number">${{ (construction.epc_price / 1000000) | round(2) }}m</td>
+            <td class="number">${{ (construction.epc_price / project.power_mw / 1000) | round(0) | int }}</td>
+        </tr>
+        <tr>
+            <td>Contingency ({{ (construction.contingency_pct_of_epc * 100) | round(0) | int }}% of EPC)</td>
+            <td class="number">${{ (construction.epc_price * construction.contingency_pct_of_epc / 1000000) | round(2) }}m</td>
+            <td class="number">${{ (construction.epc_price * construction.contingency_pct_of_epc / project.power_mw / 1000) | round(0) | int }}</td>
+        </tr>
+        <tr>
+            <td>Interconnection Upgrades</td>
+            <td class="number">${{ (construction.interconnection_upgrades / 1000000) | round(2) }}m</td>
+            <td class="number">${{ (construction.interconnection_upgrades / project.power_mw / 1000) | round(0) | int }}</td>
+        </tr>
+        <tr>
+            <td>Owner's Costs</td>
+            <td class="number">${{ (construction.owner_costs / 1000000) | round(2) }}m</td>
+            <td class="number">${{ (construction.owner_costs / project.power_mw / 1000) | round(0) | int }}</td>
+        </tr>
+        <tr class="total">
+            <td><strong>Total Hard Cost</strong></td>
+            <td class="number"><strong>${{ (hard_cost / 1000000) | round(2) }}m</strong></td>
+            <td class="number"><strong>${{ (hard_cost / project.power_mw / 1000) | round(0) | int }}</strong></td>
+        </tr>
+    </tbody>
+</table>

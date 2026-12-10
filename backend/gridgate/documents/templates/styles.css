@@ -1,0 +1,526 @@
+/* GridGate Document Styles - Print-ready CSS for WeasyPrint */
+
+@page {
+    size: letter;
+    margin: 0.75in 0.75in 1in 0.75in;
+    @bottom-center {
+        content: counter(page);
+        font-size: 9pt;
+        color: #666;
+    }
+}
+
+@page cover {
+    @bottom-center {
+        content: "";
+    }
+}
+
+@page :first {
+    margin-top: 0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.4;
+    color: #1a1a1a;
+    margin: 0;
+    padding: 0;
+}
+
+/* Typography */
+h1, h2, h3, h4 {
+    color: #1E3A5F;
+    margin-top: 0;
+    page-break-after: avoid;
+}
+
+h1 {
+    font-size: 24pt;
+    font-weight: 700;
+    margin-bottom: 8pt;
+    border-bottom: 2px solid #1E3A5F;
+    padding-bottom: 8pt;
+}
+
+h2 {
+    font-size: 14pt;
+    font-weight: 600;
+    margin-top: 24pt;
+    margin-bottom: 12pt;
+    color: #1E3A5F;
+}
+
+h3 {
+    font-size: 11pt;
+    font-weight: 600;
+    margin-top: 16pt;
+    margin-bottom: 8pt;
+}
+
+h4 {
+    font-size: 10pt;
+    font-weight: 600;
+    margin-top: 12pt;
+    margin-bottom: 6pt;
+}
+
+p {
+    margin: 0 0 10pt 0;
+}
+
+/* Cover Page */
+.cover-page {
+    page: cover;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2in;
+    page-break-after: always;
+}
+
+.cover-logo {
+    font-size: 14pt;
+    font-weight: 700;
+    color: #1E3A5F;
+    letter-spacing: 2pt;
+    margin-bottom: 48pt;
+}
+
+.cover-title {
+    font-size: 32pt;
+    font-weight: 700;
+    color: #1E3A5F;
+    margin-bottom: 12pt;
+    line-height: 1.2;
+}
+
+.cover-subtitle {
+    font-size: 18pt;
+    color: #4A90A4;
+    margin-bottom: 48pt;
+}
+
+.cover-meta {
+    font-size: 10pt;
+    color: #666;
+}
+
+.cover-meta p {
+    margin: 4pt 0;
+}
+
+.cover-confidential {
+    margin-top: 48pt;
+    padding: 12pt;
+    background: #f5f5f5;
+    border-left: 3px solid #E74C3C;
+    font-size: 9pt;
+    color: #666;
+}
+
+/* Sections */
+.section {
+    page-break-inside: avoid;
+    margin-bottom: 24pt;
+}
+
+.section-break {
+    page-break-before: always;
+}
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12pt 0;
+    font-size: 9pt;
+}
+
+table.financial {
+    page-break-inside: avoid;
+}
+
+th, td {
+    padding: 6pt 8pt;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+th {
+    background: #f5f7fa;
+    font-weight: 600;
+    color: #1E3A5F;
+    border-bottom: 2px solid #1E3A5F;
+}
+
+td.number, th.number {
+    text-align: right;
+    font-family: "Courier New", monospace;
+}
+
+td.positive {
+    color: #27AE60;
+}
+
+td.negative {
+    color: #E74C3C;
+}
+
+tr.total {
+    font-weight: 600;
+    background: #f5f7fa;
+}
+
+tr.subtotal {
+    font-weight: 500;
+    background: #fafafa;
+}
+
+tr:nth-child(even) {
+    background: #fafafa;
+}
+
+/* Key Metrics Table */
+.metrics-table {
+    display: table;
+    width: 100%;
+    margin: 16pt 0;
+}
+
+.metrics-row {
+    display: table-row;
+}
+
+.metric-box {
+    display: table-cell;
+    padding: 12pt;
+    text-align: center;
+    border: 1px solid #e0e0e0;
+    background: #f5f7fa;
+    vertical-align: top;
+}
+
+.metric-label {
+    font-size: 8pt;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5pt;
+    margin-bottom: 4pt;
+}
+
+.metric-value {
+    font-size: 18pt;
+    font-weight: 700;
+    color: #1E3A5F;
+}
+
+.metric-value.positive {
+    color: #27AE60;
+}
+
+.metric-value.negative {
+    color: #E74C3C;
+}
+
+.metric-unit {
+    font-size: 8pt;
+    color: #666;
+}
+
+/* KPI Grid */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12pt;
+    margin: 16pt 0;
+}
+
+.kpi-box {
+    padding: 10pt;
+    background: #f5f7fa;
+    border-left: 3px solid #1E3A5F;
+}
+
+.kpi-label {
+    font-size: 8pt;
+    color: #666;
+    margin-bottom: 4pt;
+}
+
+.kpi-value {
+    font-size: 14pt;
+    font-weight: 600;
+    color: #1E3A5F;
+}
+
+/* Charts */
+.chart-container {
+    margin: 16pt 0;
+    text-align: center;
+    page-break-inside: avoid;
+}
+
+.chart-container img {
+    max-width: 100%;
+    height: auto;
+}
+
+.chart-caption {
+    font-size: 8pt;
+    color: #666;
+    margin-top: 6pt;
+    font-style: italic;
+}
+
+/* Risk Indicators */
+.risk-indicator {
+    display: inline-block;
+    padding: 2pt 8pt;
+    border-radius: 3pt;
+    font-size: 8pt;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.risk-low {
+    background: #d4edda;
+    color: #155724;
+}
+
+.risk-medium {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.risk-high {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.risk-critical {
+    background: #E74C3C;
+    color: white;
+}
+
+/* Score Badge */
+.score-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48pt;
+    height: 48pt;
+    border-radius: 50%;
+    font-size: 16pt;
+    font-weight: 700;
+    color: white;
+}
+
+.score-low {
+    background: #27AE60;
+}
+
+.score-medium {
+    background: #F5A623;
+}
+
+.score-high {
+    background: #E74C3C;
+}
+
+/* Callout Boxes */
+.callout {
+    padding: 12pt;
+    margin: 12pt 0;
+    border-radius: 4pt;
+    page-break-inside: avoid;
+}
+
+.callout-info {
+    background: #e3f2fd;
+    border-left: 4pt solid #2196F3;
+}
+
+.callout-warning {
+    background: #fff3e0;
+    border-left: 4pt solid #FF9800;
+}
+
+.callout-success {
+    background: #e8f5e9;
+    border-left: 4pt solid #4CAF50;
+}
+
+.callout-danger {
+    background: #ffebee;
+    border-left: 4pt solid #f44336;
+}
+
+/* Two Column Layout */
+.two-columns {
+    display: flex;
+    gap: 24pt;
+}
+
+.column {
+    flex: 1;
+}
+
+/* Lists */
+ul, ol {
+    margin: 8pt 0 8pt 20pt;
+    padding: 0;
+}
+
+li {
+    margin-bottom: 4pt;
+}
+
+/* Footnotes */
+.footnote {
+    font-size: 8pt;
+    color: #666;
+    margin-top: 12pt;
+    padding-top: 8pt;
+    border-top: 1px solid #e0e0e0;
+}
+
+/* Watermark */
+.watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    font-size: 120pt;
+    color: rgba(200, 200, 200, 0.3);
+    font-weight: 700;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Footer */
+.document-footer {
+    position: fixed;
+    bottom: 0.5in;
+    left: 0.75in;
+    right: 0.75in;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: #666;
+    border-top: 1px solid #e0e0e0;
+    padding-top: 6pt;
+}
+
+/* Executive Summary Highlight */
+.exec-summary-box {
+    background: linear-gradient(135deg, #1E3A5F 0%, #2d5a87 100%);
+    color: white;
+    padding: 20pt;
+    margin: 16pt 0;
+    border-radius: 6pt;
+}
+
+.exec-summary-box h3 {
+    color: white;
+    margin-top: 0;
+}
+
+.exec-summary-box .metric-value {
+    color: white;
+}
+
+.exec-summary-box .metric-label {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Synthetic Data Warning */
+.synthetic-warning {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    color: #856404;
+    padding: 10pt;
+    margin: 12pt 0;
+    font-size: 9pt;
+    border-radius: 4pt;
+}
+
+/* Disclaimer */
+.disclaimer {
+    font-size: 8pt;
+    color: #666;
+    padding: 12pt;
+    background: #f5f5f5;
+    margin-top: 24pt;
+    page-break-inside: avoid;
+}
+
+/* Presentation Slides */
+.slide {
+    page: slide;
+    page-break-after: always;
+    height: 100vh;
+    padding: 0.5in;
+    display: flex;
+    flex-direction: column;
+}
+
+.slide-header {
+    border-bottom: 3px solid #1E3A5F;
+    padding-bottom: 12pt;
+    margin-bottom: 24pt;
+}
+
+.slide-title {
+    font-size: 28pt;
+    font-weight: 700;
+    color: #1E3A5F;
+    margin: 0;
+}
+
+.slide-subtitle {
+    font-size: 14pt;
+    color: #4A90A4;
+    margin: 8pt 0 0 0;
+}
+
+.slide-content {
+    flex: 1;
+}
+
+.slide-footer {
+    font-size: 8pt;
+    color: #666;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #e0e0e0;
+    padding-top: 6pt;
+}
+
+/* Bullet Points for Slides */
+.bullets {
+    font-size: 14pt;
+    line-height: 2;
+}
+
+.bullets li {
+    margin-bottom: 12pt;
+}
+
+/* Large Numbers for Slides */
+.big-number {
+    font-size: 48pt;
+    font-weight: 700;
+    color: #1E3A5F;
+}
+
+.big-label {
+    font-size: 12pt;
+    color: #666;
+}

@@ -1,0 +1,177 @@
+<h1>Credit Metrics</h1>
+
+{% set summary = model_result.summary %}
+{% set financing = assumptions.financing %}
+
+<h2>Debt Service Coverage</h2>
+
+<div class="metrics-table">
+    <div class="metrics-row">
+        <div class="metric-box">
+            <div class="metric-label">Minimum Annual DSCR</div>
+            <div class="metric-value {% if summary.min_annual_dscr and summary.min_annual_dscr >= financing.target_dscr %}positive{% elif summary.min_annual_dscr and summary.min_annual_dscr < 1.1 %}negative{% endif %}">
+                {% if summary.min_annual_dscr %}{{ summary.min_annual_dscr | round(2) }}x{% else %}N/A{% endif %}
+            </div>
+            <div class="metric-unit">Target: {{ financing.target_dscr }}x</div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">Average Annual DSCR</div>
+            <div class="metric-value">
+                {% if summary.avg_annual_dscr %}{{ summary.avg_annual_dscr | round(2) }}x{% else %}N/A{% endif %}
+            </div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">LLCR at COD</div>
+            <div class="metric-value {% if summary.llcr_at_cod and summary.llcr_at_cod >= financing.min_llcr %}positive{% elif summary.llcr_at_cod and summary.llcr_at_cod < 1.3 %}negative{% endif %}">
+                {% if summary.llcr_at_cod %}{{ summary.llcr_at_cod | round(2) }}x{% else %}N/A{% endif %}
+            </div>
+            <div class="metric-unit">Minimum: {{ financing.min_llcr }}x</div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">PLCR at COD</div>
+            <div class="metric-value">
+                {% if summary.plcr_at_cod %}{{ summary.plcr_at_cod | round(2) }}x{% else %}N/A{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if config.include_charts and charts.dscr %}
+<div class="chart-container">
+    <img src="{{ charts.dscr }}" alt="DSCR by Year">
+    <div class="chart-caption">Figure: Debt Service Coverage Ratio by Operating Year</div>
+</div>
+{% endif %}
+
+<h2>Annual DSCR Schedule</h2>
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Year</th>
+            <th class="number">CFADS ($m)</th>
+            <th class="number">Debt Service ($m)</th>
+            <th class="number">DSCR</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for year in annual_dscr %}
+        {% if year.debt_service > 0 %}
+        <tr>
+            <td>{{ year.operating_year }}</td>
+            <td class="number">{{ (year.cfads / 1000000) | round(2) }}</td>
+            <td class="number">{{ (year.debt_service / 1000000) | round(2) }}</td>
+            <td class="number {% if year.dscr >= financing.target_dscr %}positive{% elif year.dscr < 1.1 %}negative{% endif %}">{{ year.dscr | round(2) }}x</td>
+            <td>
+                {% if year.dscr < 1.0 %}
+                <span class="risk-indicator risk-critical">DEFAULT</span>
+                {% elif year.dscr < 1.1 %}
+                <span class="risk-indicator risk-high">WARNING</span>
+                {% elif year.dscr < financing.target_dscr %}
+                <span class="risk-indicator risk-medium">BELOW TARGET</span>
+                {% else %}
+                <span class="risk-indicator risk-low">OK</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Loan Life Coverage Ratio (LLCR)</h2>
+
+<p>
+    The Loan Life Coverage Ratio measures the present value of cash flows available for debt service
+    over the remaining life of the loan, divided by the outstanding debt balance. At COD, the LLCR is
+    <strong>{% if summary.llcr_at_cod %}{{ summary.llcr_at_cod | round(2) }}x{% else %}N/A{% endif %}</strong>
+    against a minimum covenant of <strong>{{ financing.min_llcr }}x</strong>.
+</p>
+
+<div class="callout {% if summary.llcr_at_cod and summary.llcr_at_cod >= financing.min_llcr %}callout-success{% else %}callout-warning{% endif %}">
+    {% if summary.llcr_at_cod and summary.llcr_at_cod >= financing.min_llcr %}
+    <strong>LLCR Covenant:</strong> The project meets the minimum LLCR requirement with
+    {{ ((summary.llcr_at_cod / financing.min_llcr - 1) * 100) | round(0) | int }}% headroom.
+    {% else %}
+    <strong>LLCR Covenant:</strong> The project LLCR is below the minimum requirement. This may limit debt capacity.
+    {% endif %}
+</div>
+
+<h2>Credit Covenant Summary</h2>
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Covenant</th>
+            <th class="number">Requirement</th>
+            <th class="number">Projected</th>
+            <th>Compliance</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Minimum DSCR</td>
+            <td class="number">{{ financing.target_dscr }}x</td>
+            <td class="number">{% if summary.min_annual_dscr %}{{ summary.min_annual_dscr | round(2) }}x{% else %}N/A{% endif %}</td>
+            <td>
+                {% if summary.min_annual_dscr and summary.min_annual_dscr >= financing.target_dscr %}
+                <span class="risk-indicator risk-low">PASS</span>
+                {% elif summary.min_annual_dscr %}
+                <span class="risk-indicator risk-high">FAIL</span>
+                {% else %}
+                N/A
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>Minimum LLCR</td>
+            <td class="number">{{ financing.min_llcr }}x</td>
+            <td class="number">{% if summary.llcr_at_cod %}{{ summary.llcr_at_cod | round(2) }}x{% else %}N/A{% endif %}</td>
+            <td>
+                {% if summary.llcr_at_cod and summary.llcr_at_cod >= financing.min_llcr %}
+                <span class="risk-indicator risk-low">PASS</span>
+                {% elif summary.llcr_at_cod %}
+                <span class="risk-indicator risk-high">FAIL</span>
+                {% else %}
+                N/A
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>Maximum LTC</td>
+            <td class="number">{{ (financing.max_ltc * 100) | round(0) | int }}%</td>
+            <td class="number">{{ ((summary.senior_debt / summary.total_uses) * 100) | round(1) }}%</td>
+            <td>
+                {% if summary.senior_debt / summary.total_uses <= financing.max_ltc %}
+                <span class="risk-indicator risk-low">PASS</span>
+                {% else %}
+                <span class="risk-indicator risk-high">FAIL</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>Lock-up DSCR</td>
+            <td class="number">{{ financing.lockup_dscr }}x (trailing 12m)</td>
+            <td class="number">-</td>
+            <td>Monitored during operations</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>DSRA Requirements</h2>
+
+<p>
+    The Debt Service Reserve Account (DSRA) is sized to cover <strong>{{ financing.dsra_months }} months</strong>
+    of forward debt service. Initial funding occurs at financial close as part of the project uses.
+</p>
+
+<div class="callout callout-info">
+    <strong>DSRA Mechanics:</strong>
+    <ul>
+        <li>Funded at financial close to cover initial debt service requirement</li>
+        <li>Target balance = next {{ financing.dsra_months }} months of scheduled debt service</li>
+        <li>Drawn upon if CFADS is insufficient to meet debt service</li>
+        <li>Released at maturity and upon final debt repayment</li>
+    </ul>
+</div>

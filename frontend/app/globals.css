@@ -1,0 +1,257 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/*
+  GridGate palette: midnight navy + cloud white, with electric lime used only
+  for very small markers (logo glyph, active navigation, active tab, synthetic tag).
+  Square corners, no shadows, no gradients, no hover effects.
+*/
+@theme {
+  --font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", Menlo, Consolas, monospace;
+  --color-navy: #0b1a33;
+  --color-navy-2: #15284a;
+  --color-navy-3: #24395e;
+  --color-cloud: #f3f5f8;
+  --color-cloud-2: #e8ecf2;
+  --color-ink: #0b1a33;
+  --color-muted: #5a6a81;
+  --color-line: #ccd4df;
+  --color-panel: #e8ecf2;
+  --color-lime: #c6f135;
+  --color-accent: #0b1a33;
+  --color-pos: #0b1a33;
+  --color-warn: #8a5f10;
+  --color-neg: #9c3626;
+}
+
+*,
+*::before,
+*::after {
+  box-shadow: none !important;
+}
+
+/* Smooth transitions everywhere */
+* {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Allow specific rounded corners for map elements */
+.rounded, .rounded-lg, .rounded-full, [class*="rounded"] {
+  border-radius: revert !important;
+}
+
+/* Smooth fade-in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+.animate-slideIn {
+  animation: slideIn 0.25s ease-out forwards;
+}
+
+.animate-scaleIn {
+  animation: scaleIn 0.2s ease-out forwards;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--color-cloud);
+    color: var(--color-ink);
+  }
+  body {
+    font-size: 13px;
+    font-family: var(--font-sans);
+  }
+  a {
+    color: var(--color-navy);
+  }
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+    text-decoration-color: var(--color-line);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  table.data th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--color-muted);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--color-navy);
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+  table.data td {
+    border-bottom: 1px solid var(--color-cloud-2);
+    padding: 5px 8px;
+    white-space: nowrap;
+  }
+  table.data td.r,
+  table.data th.r {
+    text-align: right;
+  }
+
+  .btn {
+    border: 1px solid var(--color-navy);
+    padding: 4px 10px;
+    background: transparent;
+    color: var(--color-navy);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--color-navy);
+    color: var(--color-cloud);
+  }
+  .btn-primary {
+    background: var(--color-navy);
+    color: var(--color-cloud);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-navy-2);
+  }
+  .btn-danger {
+    border-color: var(--color-neg);
+    color: var(--color-neg);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: var(--color-neg);
+    color: white;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Clickable rows */
+  tr.clickable:hover {
+    background: var(--color-panel);
+    cursor: pointer;
+  }
+
+  /* Cards with hover */
+  .card-hover:hover {
+    border-color: var(--color-navy);
+    transform: translateY(-1px);
+  }
+  .input {
+    border: 1px solid var(--color-line);
+    padding: 3px 6px;
+    width: 100%;
+    background: #fafbfc;
+    color: var(--color-ink);
+  }
+  .input-changed {
+    border-color: var(--color-navy);
+    background: var(--color-cloud-2);
+  }
+  .label {
+    font-size: 11px;
+    color: var(--color-muted);
+  }
+
+  /* Notices: flat, bordered, no tinted pastel fills */
+  .notice {
+    border: 1px solid var(--color-navy);
+    color: var(--color-navy);
+    padding: 6px 10px;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+  .notice-warn {
+    border: 1px solid var(--color-warn);
+    color: var(--color-warn);
+    padding: 6px 10px;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+  .notice-error {
+    border: 1px solid var(--color-neg);
+    color: var(--color-neg);
+    padding: 6px 10px;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+  .tag-synthetic {
+    background: var(--color-navy);
+    color: var(--color-lime);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    padding: 1px 6px;
+    margin-right: 8px;
+  }
+
+  .badge {
+    display: inline-block;
+    border: 1px solid var(--color-line);
+    color: var(--color-muted);
+    padding: 0 5px;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 16px;
+  }
+  .badge-pos {
+    border-color: var(--color-navy);
+    color: var(--color-navy);
+  }
+  .badge-warn {
+    border-color: var(--color-warn);
+    color: var(--color-warn);
+  }
+  .badge-neg {
+    border-color: var(--color-neg);
+    color: var(--color-neg);
+  }
+
+  /* Key-figure strip: a ruled table of figures */
+  .figures {
+    display: grid;
+    border-top: 1px solid var(--color-line);
+    border-left: 1px solid var(--color-line);
+    margin-bottom: 16px;
+  }
+  .figures > * {
+    border-right: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 1px;
+  }
+}

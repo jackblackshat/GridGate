@@ -1,0 +1,453 @@
+<h1>Appendix: Detailed Assumptions</h1>
+
+<h2>Technical Assumptions</h2>
+
+{% set tech = assumptions.technical %}
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Parameter</th>
+            <th class="number">Value</th>
+            <th>Unit</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Power Capacity</td>
+            <td class="number">{{ tech.power_mw }}</td>
+            <td>MW</td>
+            <td>Nameplate power rating</td>
+        </tr>
+        <tr>
+            <td>Energy Capacity</td>
+            <td class="number">{{ tech.energy_mwh }}</td>
+            <td>MWh</td>
+            <td>Nameplate energy storage</td>
+        </tr>
+        <tr>
+            <td>Round-Trip Efficiency</td>
+            <td class="number">{{ (tech.round_trip_efficiency * 100) | round(1) }}</td>
+            <td>%</td>
+            <td>AC-to-AC efficiency</td>
+        </tr>
+        <tr>
+            <td>Availability</td>
+            <td class="number">{{ (tech.availability * 100) | round(1) }}</td>
+            <td>%</td>
+            <td>Operational availability</td>
+        </tr>
+        <tr>
+            <td>Cycles per Year</td>
+            <td class="number">{{ tech.cycles_per_year }}</td>
+            <td>cycles/year</td>
+            <td>Full equivalent cycles</td>
+        </tr>
+        <tr>
+            <td>Degradation Rate</td>
+            <td class="number">{{ (tech.degradation_per_year * 100) | round(2) }}</td>
+            <td>%/year</td>
+            <td>Capacity fade</td>
+        </tr>
+        <tr>
+            <td>Augmentation Mode</td>
+            <td class="number">{{ tech.augmentation_mode }}</td>
+            <td>-</td>
+            <td>Capacity restoration strategy</td>
+        </tr>
+        <tr>
+            <td>Augmentation Interval</td>
+            <td class="number">{{ tech.augmentation_interval_years }}</td>
+            <td>years</td>
+            <td>If explicit augmentation</td>
+        </tr>
+        <tr>
+            <td>Augmentation Cost</td>
+            <td class="number">{{ tech.augmentation_cost_per_kwh }}</td>
+            <td>$/kWh restored</td>
+            <td>Battery replacement cost</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Schedule Assumptions</h2>
+
+{% set schedule = assumptions.schedule %}
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Parameter</th>
+            <th class="number">Value</th>
+            <th>Unit</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Valuation Date</td>
+            <td class="number">{{ schedule.valuation_date }}</td>
+            <td>date</td>
+        </tr>
+        <tr>
+            <td>Development Months Remaining</td>
+            <td class="number">{{ schedule.development_months_remaining }}</td>
+            <td>months</td>
+        </tr>
+        <tr>
+            <td>Development Delay (Scenario)</td>
+            <td class="number">{{ schedule.development_delay_months | default(0) }}</td>
+            <td>months</td>
+        </tr>
+        <tr>
+            <td>Construction Period</td>
+            <td class="number">{{ schedule.construction_months }}</td>
+            <td>months</td>
+        </tr>
+        <tr>
+            <td>Operating Life</td>
+            <td class="number">{{ schedule.operating_life_years }}</td>
+            <td>years</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Development Cost Assumptions</h2>
+
+{% set dev = assumptions.development %}
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Parameter</th>
+            <th class="number">Value</th>
+            <th>Unit</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Development Spend to Date (Sunk)</td>
+            <td class="number">${{ (dev.spend_to_date / 1000000) | round(2) }}m</td>
+            <td>USD</td>
+        </tr>
+        <tr>
+            <td>Remaining Development Spend</td>
+            <td class="number">${{ (dev.remaining_spend / 1000000) | round(2) }}m</td>
+            <td>USD</td>
+        </tr>
+        <tr>
+            <td>Recoverable Deposits</td>
+            <td class="number">${{ (dev.recoverable_deposits / 1000000) | round(2) }}m</td>
+            <td>USD</td>
+        </tr>
+        <tr>
+            <td>Carry Cost per Delay Month</td>
+            <td class="number">${{ (dev.carry_cost_per_delay_month / 1000) | round(0) | int }}k</td>
+            <td>USD/month</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Construction Cost Assumptions</h2>
+
+{% set construction = assumptions.construction %}
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Parameter</th>
+            <th class="number">Value</th>
+            <th>Unit</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>EPC Price</td>
+            <td class="number">${{ (construction.epc_price / 1000000) | round(2) }}m</td>
+            <td>USD</td>
+        </tr>
+        <tr>
+            <td>Interconnection Upgrades</td>
+            <td class="number">${{ (construction.interconnection_upgrades / 1000000) | round(2) }}m</td>
+            <td>USD</td>
+        </tr>
+        <tr>
+            <td>Owner's Costs</td>
+            <td class="number">${{ (construction.owner_costs / 1000000) | round(2) }}m</td>
+            <td>USD</td>
+        </tr>
+        <tr>
+            <td>Contingency (% of EPC)</td>
+            <td class="number">{{ (construction.contingency_pct_of_epc * 100) | round(1) }}%</td>
+            <td>%</td>
+        </tr>
+        <tr>
+            <td>Capex Escalation</td>
+            <td class="number">{{ (construction.escalation_rate * 100) | round(2) }}%</td>
+            <td>%/year</td>
+        </tr>
+        <tr>
+            <td>Cost Overrun (Scenario)</td>
+            <td class="number">{{ ((construction.overrun_pct | default(0)) * 100) | round(1) }}%</td>
+            <td>%</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Revenue Assumptions</h2>
+
+{% set revenue = assumptions.revenue %}
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Parameter</th>
+            <th class="number">Value</th>
+            <th>Unit</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Contracted Share</td>
+            <td class="number">{{ (revenue.contracted_share * 100) | round(1) }}%</td>
+            <td>%</td>
+        </tr>
+        <tr>
+            <td>Toll Price at COD</td>
+            <td class="number">${{ revenue.toll_price_per_kw_month | round(2) }}</td>
+            <td>$/kW-month</td>
+        </tr>
+        <tr>
+            <td>Toll Escalation</td>
+            <td class="number">{{ (revenue.toll_escalation * 100) | round(2) }}%</td>
+            <td>%/year</td>
+        </tr>
+        <tr>
+            <td>Contract Tenor</td>
+            <td class="number">{{ revenue.contract_tenor_years }}</td>
+            <td>years</td>
+        </tr>
+        <tr>
+            <td>Guaranteed Availability</td>
+            <td class="number">{{ (revenue.guaranteed_availability * 100) | round(1) }}%</td>
+            <td>%</td>
+        </tr>
+        <tr>
+            <td>Merchant Revenue</td>
+            <td class="number">${{ revenue.merchant_revenue_per_kw_year | round(2) }}</td>
+            <td>$/kW-year</td>
+        </tr>
+        <tr>
+            <td>Merchant Escalation</td>
+            <td class="number">{{ (revenue.merchant_escalation * 100) | round(2) }}%</td>
+            <td>%/year</td>
+        </tr>
+        <tr>
+            <td>Merchant Haircut</td>
+            <td class="number">{{ (revenue.merchant_haircut * 100) | round(0) | int }}%</td>
+            <td>%</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Operating Cost Assumptions</h2>
+
+{% set opex = assumptions.opex %}
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Parameter</th>
+            <th class="number">Value</th>
+            <th>Unit</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Fixed O&M</td>
+            <td class="number">${{ opex.fixed_om_per_kw_year | round(2) }}</td>
+            <td>$/kW-year</td>
+        </tr>
+        <tr>
+            <td>Variable O&M</td>
+            <td class="number">${{ opex.variable_om_per_mwh | round(2) }}</td>
+            <td>$/MWh discharged</td>
+        </tr>
+        <tr>
+            <td>Insurance</td>
+            <td class="number">{{ (opex.insurance_pct_of_capex * 100) | round(2) }}%</td>
+            <td>% of hard cost/year</td>
+        </tr>
+        <tr>
+            <td>Property Tax</td>
+            <td class="number">{{ (opex.property_tax_pct_of_capex * 100) | round(2) }}%</td>
+            <td>% of hard cost/year</td>
+        </tr>
+        <tr>
+            <td>Land Lease</td>
+            <td class="number">${{ (opex.land_lease_per_year / 1000) | round(1) }}k</td>
+            <td>USD/year</td>
+        </tr>
+        <tr>
+            <td>Other Fixed Costs</td>
+            <td class="number">${{ (opex.other_fixed_per_year / 1000) | round(1) }}k</td>
+            <td>USD/year</td>
+        </tr>
+        <tr>
+            <td>Opex Escalation</td>
+            <td class="number">{{ (opex.escalation_rate * 100) | round(2) }}%</td>
+            <td>%/year</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Financing Assumptions</h2>
+
+{% set financing = assumptions.financing %}
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Parameter</th>
+            <th class="number">Value</th>
+            <th>Unit</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Debt Enabled</td>
+            <td class="number">{{ 'Yes' if financing.debt_enabled else 'No' }}</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>Interest Rate</td>
+            <td class="number">{{ (financing.interest_rate * 100) | round(2) }}%</td>
+            <td>%/year</td>
+        </tr>
+        <tr>
+            <td>Upfront Fee</td>
+            <td class="number">{{ (financing.upfront_fee_pct * 100) | round(2) }}%</td>
+            <td>% of debt</td>
+        </tr>
+        <tr>
+            <td>Debt Tenor</td>
+            <td class="number">{{ financing.tenor_years }}</td>
+            <td>years from COD</td>
+        </tr>
+        <tr>
+            <td>Amortization</td>
+            <td class="number">{{ financing.amortization }}</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>Target DSCR</td>
+            <td class="number">{{ financing.target_dscr }}x</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>Minimum LLCR</td>
+            <td class="number">{{ financing.min_llcr }}x</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>Maximum LTC</td>
+            <td class="number">{{ (financing.max_ltc * 100) | round(0) | int }}%</td>
+            <td>%</td>
+        </tr>
+        <tr>
+            <td>DSRA Coverage</td>
+            <td class="number">{{ financing.dsra_months }}</td>
+            <td>months</td>
+        </tr>
+        <tr>
+            <td>Lock-up DSCR</td>
+            <td class="number">{{ financing.lockup_dscr }}x</td>
+            <td>trailing 12m</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Valuation Assumptions</h2>
+
+{% set valuation = assumptions.valuation %}
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Parameter</th>
+            <th class="number">Value</th>
+            <th>Unit</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Project Discount Rate</td>
+            <td class="number">{{ (valuation.project_discount_rate * 100) | round(2) }}%</td>
+            <td>%/year</td>
+        </tr>
+        <tr>
+            <td>Equity Discount Rate</td>
+            <td class="number">{{ (valuation.equity_discount_rate * 100) | round(2) }}%</td>
+            <td>%/year</td>
+        </tr>
+        <tr>
+            <td>Acquisition Hurdle Rate</td>
+            <td class="number">{{ (valuation.acquisition_hurdle_rate * 100) | round(2) }}%</td>
+            <td>%/year</td>
+        </tr>
+        <tr>
+            <td>Terminal Value</td>
+            <td class="number">${{ (valuation.terminal_value / 1000000) | round(2) }}m</td>
+            <td>USD (nominal)</td>
+        </tr>
+        <tr>
+            <td>Probability of COD</td>
+            <td class="number">{{ (valuation.probability_of_cod * 100) | round(0) | int }}%</td>
+            <td>%</td>
+        </tr>
+        <tr>
+            <td>Failure Spend Fraction</td>
+            <td class="number">{{ (valuation.failure_spend_fraction * 100) | round(0) | int }}%</td>
+            <td>%</td>
+        </tr>
+    </tbody>
+</table>
+
+{% if assumptions.tax and assumptions.tax.enabled %}
+<h2>Tax Assumptions</h2>
+
+{% set tax = assumptions.tax %}
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Parameter</th>
+            <th class="number">Value</th>
+            <th>Unit</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Tax Enabled</td>
+            <td class="number">Yes</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>Tax Rate</td>
+            <td class="number">{{ (tax.rate * 100) | round(1) }}%</td>
+            <td>%</td>
+        </tr>
+        <tr>
+            <td>Depreciation Life</td>
+            <td class="number">{{ tax.depreciation_years }}</td>
+            <td>years (straight-line)</td>
+        </tr>
+    </tbody>
+</table>
+{% endif %}
+
+<div class="footnote">
+    <strong>Note:</strong> This appendix presents assumptions as recorded in model version v{{ model_version.version }}
+    ({{ model_version.label }}). Values are nominal unless otherwise stated. Currency is {{ assumptions.currency }}.
+    Model generated on {{ generated_at[:10] }}.
+</div>
