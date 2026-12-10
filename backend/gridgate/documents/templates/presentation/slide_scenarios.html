@@ -1,0 +1,74 @@
+{% set summary = model_result.summary %}
+
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-title">Scenario Analysis</div>
+    </div>
+
+    <div class="slide-content">
+        {% if config.include_charts and charts.tornado %}
+        <div class="chart-container">
+            <img src="{{ charts.tornado }}" alt="Sensitivity Analysis" style="max-height: 220pt;">
+            <div class="chart-caption">Impact of Key Variables on Equity NPV</div>
+        </div>
+        {% endif %}
+
+        {% if scenarios and scenarios.cases %}
+        <h3 style="margin-top: 24pt;">Key Scenarios</h3>
+        <table class="financial">
+            <thead>
+                <tr>
+                    <th>Scenario</th>
+                    <th class="number">Equity IRR</th>
+                    <th class="number">Equity NPV</th>
+                    <th class="number">Min DSCR</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for case in scenarios.cases[:6] %}
+                <tr {% if case.case == 'base' %}class="total"{% endif %}>
+                    <td>{{ case.case | replace('_', ' ') | title }}</td>
+                    <td class="number {% if case.equity_irr and summary.equity_irr and case.equity_irr > summary.equity_irr %}positive{% elif case.equity_irr and summary.equity_irr and case.equity_irr < summary.equity_irr %}negative{% endif %}">
+                        {% if case.equity_irr %}{{ (case.equity_irr * 100) | round(1) }}%{% else %}N/A{% endif %}
+                    </td>
+                    <td class="number {% if case.equity_npv > summary.equity_npv %}positive{% elif case.equity_npv < summary.equity_npv %}negative{% endif %}">
+                        ${{ (case.equity_npv / 1000000) | round(1) }}m
+                    </td>
+                    <td class="number">
+                        {% if case.min_annual_dscr %}{{ case.min_annual_dscr | round(2) }}x{% else %}N/A{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% elif tornado_data %}
+        <h3 style="margin-top: 24pt;">Key Sensitivities</h3>
+        <table class="financial">
+            <thead>
+                <tr>
+                    <th>Variable</th>
+                    <th class="number">Low Case</th>
+                    <th class="number">Base</th>
+                    <th class="number">High Case</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in tornado_data[:5] %}
+                <tr>
+                    <td>{{ item.variable if item.variable else item.name }}</td>
+                    <td class="number">{% if item.low %}${{ (item.low / 1000000) | round(1) }}m{% else %}N/A{% endif %}</td>
+                    <td class="number">${{ ((item.base or summary.equity_npv) / 1000000) | round(1) }}m</td>
+                    <td class="number">{% if item.high %}${{ (item.high / 1000000) | round(1) }}m{% else %}N/A{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+
+    <div class="slide-footer">
+        <div>{{ project.code }}</div>
+        <div>Confidential</div>
+        <div>Slide 9</div>
+    </div>
+</div>

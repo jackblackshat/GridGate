@@ -1,0 +1,63 @@
+{% set summary = model_result.summary %}
+{% set valuation = model_result.valuation %}
+
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-title">Investment Highlights</div>
+    </div>
+
+    <div class="slide-content">
+        <ul class="bullets">
+            <li>
+                <strong>{{ project.power_mw | round(0) | int }} MW / {{ project.energy_mwh | round(0) | int }} MWh</strong>
+                battery storage project in {{ project.state }}{% if project.market %} ({{ project.market }}){% endif %}
+            </li>
+            <li>
+                <strong>{{ (assumptions.revenue.contracted_share * 100) | round(0) | int }}% contracted</strong> revenue under
+                {{ assumptions.revenue.contract_tenor_years }}-year tolling agreement at
+                ${{ assumptions.revenue.toll_price_per_kw_month | round(2) }}/kW-month
+            </li>
+            <li>
+                <strong>${{ (summary.total_uses / 1000000) | round(0) | int }}m total project cost</strong> with
+                {{ ((summary.senior_debt / summary.total_uses) * 100) | round(0) | int }}% debt financing
+            </li>
+            <li>
+                <strong>{% if summary.equity_irr %}{{ (summary.equity_irr * 100) | round(1) }}%{% else %}N/A{% endif %} equity IRR</strong>
+                with <strong>${{ (summary.equity_npv / 1000000) | round(1) }}m NPV</strong>
+            </li>
+            {% if valuation.probability_of_cod %}
+            <li>
+                <strong>{{ (valuation.probability_of_cod * 100) | round(0) | int }}%</strong> probability of reaching COD;
+                <strong>${{ (valuation.risk_adjusted_npv / 1000000) | round(1) }}m</strong> risk-adjusted NPV
+            </li>
+            {% endif %}
+        </ul>
+
+        <div class="metrics-table" style="margin-top: 32pt;">
+            <div class="metrics-row">
+                <div class="metric-box">
+                    <div class="metric-label">Equity IRR</div>
+                    <div class="big-number">{% if summary.equity_irr %}{{ (summary.equity_irr * 100) | round(1) }}%{% else %}N/A{% endif %}</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Project NPV</div>
+                    <div class="big-number">${{ (summary.project_npv / 1000000) | round(0) | int }}m</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Senior Debt</div>
+                    <div class="big-number">${{ (summary.senior_debt / 1000000) | round(0) | int }}m</div>
+                </div>
+                <div class="metric-box">
+                    <div class="metric-label">Min DSCR</div>
+                    <div class="big-number">{% if summary.min_annual_dscr %}{{ summary.min_annual_dscr | round(2) }}x{% else %}N/A{% endif %}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-footer">
+        <div>{{ project.code }}</div>
+        <div>Confidential</div>
+        <div>Slide 2</div>
+    </div>
+</div>

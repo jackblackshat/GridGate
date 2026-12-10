@@ -1,0 +1,168 @@
+<h1>Cash Flow Projections</h1>
+
+{% set summary = model_result.summary %}
+
+<h2>Cash Flow Summary</h2>
+
+{% if config.include_charts and charts.cash_flow %}
+<div class="chart-container">
+    <img src="{{ charts.cash_flow }}" alt="Cash Flow Profile">
+    <div class="chart-caption">Figure: CFADS and Debt Service by Operating Year</div>
+</div>
+{% endif %}
+
+<h2>Annual Cash Flow Schedule</h2>
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Year</th>
+            <th class="number">CFADS ($m)</th>
+            <th class="number">Debt Service ($m)</th>
+            <th class="number">Post-DS Cash ($m)</th>
+            <th class="number">DSCR</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for year in annual_dscr %}
+        {% if year.cfads != 0 or year.debt_service != 0 %}
+        <tr>
+            <td>Year {{ year.operating_year }}</td>
+            <td class="number">{{ (year.cfads / 1000000) | round(2) }}</td>
+            <td class="number">{{ (year.debt_service / 1000000) | round(2) }}</td>
+            <td class="number {% if year.cfads - year.debt_service >= 0 %}positive{% else %}negative{% endif %}">
+                {{ ((year.cfads - year.debt_service) / 1000000) | round(2) }}
+            </td>
+            <td class="number">{% if year.dscr %}{{ year.dscr | round(2) }}x{% else %}-{% endif %}</td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Operating Cash Flow Components</h2>
+
+{% set revenue = assumptions.revenue %}
+{% set opex = assumptions.opex %}
+
+<h3>Revenue Drivers</h3>
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Component</th>
+            <th class="number">Annual Rate</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Tolling Revenue</td>
+            <td class="number">${{ revenue.toll_price_per_kw_month | round(2) }}/kW-month</td>
+            <td>{{ (revenue.contracted_share * 100) | round(0) | int }}% contracted, {{ revenue.contract_tenor_years }}-year tenor</td>
+        </tr>
+        <tr>
+            <td>Toll Escalation</td>
+            <td class="number">{{ (revenue.toll_escalation * 100) | round(2) }}%/year</td>
+            <td>Annual increase from COD</td>
+        </tr>
+        <tr>
+            <td>Merchant Revenue</td>
+            <td class="number">${{ revenue.merchant_revenue_per_kw_year | round(2) }}/kW-year</td>
+            <td>Net of charging costs, {{ (revenue.merchant_haircut * 100) | round(0) | int }}% haircut applied</td>
+        </tr>
+        <tr>
+            <td>Merchant Escalation</td>
+            <td class="number">{{ (revenue.merchant_escalation * 100) | round(2) }}%/year</td>
+            <td>Post-contract period</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>Operating Cost Drivers</h3>
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Component</th>
+            <th class="number">Annual Rate</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Fixed O&M</td>
+            <td class="number">${{ opex.fixed_om_per_kw_year | round(2) }}/kW-year</td>
+            <td>Includes scheduled maintenance</td>
+        </tr>
+        <tr>
+            <td>Variable O&M</td>
+            <td class="number">${{ opex.variable_om_per_mwh | round(2) }}/MWh discharged</td>
+            <td>Based on actual throughput</td>
+        </tr>
+        <tr>
+            <td>Insurance</td>
+            <td class="number">{{ (opex.insurance_pct_of_capex * 100) | round(2) }}% of hard cost/year</td>
+            <td>Property and liability coverage</td>
+        </tr>
+        <tr>
+            <td>Property Tax</td>
+            <td class="number">{{ (opex.property_tax_pct_of_capex * 100) | round(2) }}% of hard cost/year</td>
+            <td>Local jurisdiction rate</td>
+        </tr>
+        <tr>
+            <td>Land Lease</td>
+            <td class="number">${{ (opex.land_lease_per_year / 1000) | round(1) }}k/year</td>
+            <td>Site lease payments</td>
+        </tr>
+        <tr>
+            <td>Operating Cost Escalation</td>
+            <td class="number">{{ (opex.escalation_rate * 100) | round(2) }}%/year</td>
+            <td>Applied to all operating costs</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Key Cash Flow Metrics</h2>
+
+<div class="kpi-grid">
+    <div class="kpi-box">
+        <div class="kpi-label">Total CFADS (Tenor)</div>
+        <div class="kpi-value">
+            {% set total_cfads = annual_dscr | selectattr('debt_service', 'gt', 0) | map(attribute='cfads') | sum %}
+            ${{ (total_cfads / 1000000) | round(1) }}m
+        </div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-label">Avg Annual CFADS</div>
+        <div class="kpi-value">
+            {% set ds_years = annual_dscr | selectattr('debt_service', 'gt', 0) | list | length %}
+            {% if ds_years > 0 %}
+            ${{ ((total_cfads / ds_years) / 1000000) | round(1) }}m
+            {% else %}
+            N/A
+            {% endif %}
+        </div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-label">Total Debt Service</div>
+        <div class="kpi-value">
+            {% set total_ds = annual_dscr | map(attribute='debt_service') | sum %}
+            ${{ (total_ds / 1000000) | round(1) }}m
+        </div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-label">Excess Cash (Tenor)</div>
+        <div class="kpi-value">
+            ${{ ((total_cfads - total_ds) / 1000000) | round(1) }}m
+        </div>
+    </div>
+</div>
+
+<div class="callout callout-info">
+    <strong>Notes on Cash Flow Projections:</strong>
+    <ul>
+        <li>CFADS = Earnings before interest, taxes, depreciation, and amortization (EBITDA) less cash taxes and maintenance capex</li>
+        <li>Cash flows are nominal (not adjusted for inflation)</li>
+        <li>Revenue assumes {{ (assumptions.technical.availability * 100) | round(0) | int }}% availability</li>
+        <li>Degradation of {{ (assumptions.technical.degradation_per_year * 100) | round(2) }}% per year is applied to capacity</li>
+    </ul>
+</div>

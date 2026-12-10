@@ -1,0 +1,114 @@
+{% set valuation = model_result.valuation %}
+
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-title">Risk Assessment</div>
+    </div>
+
+    <div class="slide-content">
+        {% if risk_score %}
+        <div class="two-columns">
+            <div class="column">
+                <div class="metrics-table">
+                    <div class="metrics-row">
+                        <div class="metric-box">
+                            <div class="metric-label">Risk Score</div>
+                            <div class="big-number">{{ risk_score.overall_score | round(0) | int }}</div>
+                            <div class="metric-unit">/100</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-label">Risk Level</div>
+                            <div style="margin-top: 8pt;">
+                                <span class="risk-indicator risk-{{ risk_score.risk_level }}" style="font-size: 14pt; padding: 6pt 12pt;">
+                                    {{ risk_score.risk_level | upper }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 24pt;">Key Probabilities</h3>
+                <table>
+                    <tr>
+                        <td>Prob. of Completion</td>
+                        <td class="number"><strong>{{ (risk_score.probability_of_completion * 100) | round(0) | int }}%</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Prob. of Withdrawal</td>
+                        <td class="number">{{ (risk_score.probability_of_withdrawal * 100) | round(0) | int }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Expected Delay</td>
+                        <td class="number">{{ risk_score.expected_delay_months | round(0) | int }} months</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="column">
+                <h3>Risk Drivers</h3>
+                <table class="financial">
+                    <thead>
+                        <tr>
+                            <th>Factor</th>
+                            <th class="number">Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for driver in risk_score.drivers %}
+                        <tr>
+                            <td>{{ driver.factor }}</td>
+                            <td class="number {% if driver.score < 40 %}positive{% elif driver.score > 70 %}negative{% endif %}">
+                                {{ driver.score | round(0) | int }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if config.include_charts and charts.risk_drivers %}
+        <div class="chart-container" style="margin-top: 16pt;">
+            <img src="{{ charts.risk_drivers }}" alt="Risk Drivers" style="max-height: 160pt;">
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="two-columns">
+            <div class="column">
+                <h3>Development Risk Assessment</h3>
+                <table>
+                    <tr>
+                        <td>Probability of COD</td>
+                        <td class="number"><strong>{{ (valuation.probability_of_cod * 100) | round(0) | int }}%</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Current Stage</td>
+                        <td>{{ project.stage_label }}</td>
+                    </tr>
+                    {% if capital_at_risk %}
+                    <tr>
+                        <td>Loss if Withdrawn</td>
+                        <td class="number negative">${{ (capital_at_risk.loss_if_withdrawn_today / 1000000) | round(1) }}m</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+            <div class="column">
+                <h3>Key Mitigants</h3>
+                <ul>
+                    <li>{{ (assumptions.revenue.contracted_share * 100) | round(0) | int }}% contracted revenue</li>
+                    <li>{{ assumptions.financing.dsra_months }}-month DSRA</li>
+                    <li>{{ (assumptions.construction.contingency_pct_of_epc * 100) | round(0) | int }}% contingency</li>
+                    <li>{{ (assumptions.revenue.merchant_haircut * 100) | round(0) | int }}% merchant haircut</li>
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="slide-footer">
+        <div>{{ project.code }}</div>
+        <div>Confidential</div>
+        <div>Slide 8</div>
+    </div>
+</div>

@@ -1,0 +1,197 @@
+<h1>Financial Summary</h1>
+
+{% set summary = model_result.summary %}
+{% set valuation = model_result.valuation %}
+{% set financing = assumptions.financing %}
+{% set revenue = assumptions.revenue %}
+
+<h2>Investment Returns</h2>
+
+<div class="kpi-grid">
+    <div class="kpi-box">
+        <div class="kpi-label">Project IRR</div>
+        <div class="kpi-value">{% if summary.project_irr %}{{ (summary.project_irr * 100) | round(2) }}%{% else %}N/A{% endif %}</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-label">Equity IRR</div>
+        <div class="kpi-value">{% if summary.equity_irr %}{{ (summary.equity_irr * 100) | round(2) }}%{% else %}N/A{% endif %}</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-label">Equity MOIC</div>
+        <div class="kpi-value">{% if summary.equity_moic %}{{ summary.equity_moic | round(2) }}x{% else %}N/A{% endif %}</div>
+    </div>
+    <div class="kpi-box">
+        <div class="kpi-label">Project NPV</div>
+        <div class="kpi-value">${{ (summary.project_npv / 1000000) | round(1) }}m</div>
+    </div>
+</div>
+
+{% if config.include_charts and charts.irr_waterfall %}
+<div class="chart-container">
+    <img src="{{ charts.irr_waterfall }}" alt="Return Profile">
+    <div class="chart-caption">Figure: Project vs Equity Returns</div>
+</div>
+{% endif %}
+
+<h2>Revenue Assumptions</h2>
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Parameter</th>
+            <th class="number">Value</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Contracted Share</td>
+            <td class="number">{{ (revenue.contracted_share * 100) | round(0) | int }}%</td>
+            <td>Portion of capacity under tolling agreement</td>
+        </tr>
+        <tr>
+            <td>Toll Price at COD</td>
+            <td class="number">${{ revenue.toll_price_per_kw_month | round(2) }}/kW-month</td>
+            <td>Contract price for capacity</td>
+        </tr>
+        <tr>
+            <td>Toll Escalation</td>
+            <td class="number">{{ (revenue.toll_escalation * 100) | round(2) }}%/year</td>
+            <td>Annual price increase</td>
+        </tr>
+        <tr>
+            <td>Contract Tenor</td>
+            <td class="number">{{ revenue.contract_tenor_years }} years</td>
+            <td>Duration of tolling agreement</td>
+        </tr>
+        <tr>
+            <td>Merchant Revenue</td>
+            <td class="number">${{ revenue.merchant_revenue_per_kw_year | round(2) }}/kW-year</td>
+            <td>Net merchant + ancillary revenue</td>
+        </tr>
+        <tr>
+            <td>Merchant Haircut</td>
+            <td class="number">{{ (revenue.merchant_haircut * 100) | round(0) | int }}%</td>
+            <td>Discount applied to merchant revenue</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Valuation Metrics</h2>
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Metric</th>
+            <th class="number">Value</th>
+            <th>Methodology</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Project NPV</td>
+            <td class="number">${{ (summary.project_npv / 1000000) | round(2) }}m</td>
+            <td>Discounted at {{ (assumptions.valuation.project_discount_rate * 100) | round(1) }}%</td>
+        </tr>
+        <tr>
+            <td>Equity NPV</td>
+            <td class="number">${{ (summary.equity_npv / 1000000) | round(2) }}m</td>
+            <td>Discounted at {{ (assumptions.valuation.equity_discount_rate * 100) | round(1) }}%</td>
+        </tr>
+        {% if valuation.probability_of_cod %}
+        <tr>
+            <td>Probability of COD</td>
+            <td class="number">{{ (valuation.probability_of_cod * 100) | round(0) | int }}%</td>
+            <td>Development risk input</td>
+        </tr>
+        {% endif %}
+        {% if valuation.risk_adjusted_npv %}
+        <tr class="total">
+            <td>Risk-Adjusted NPV</td>
+            <td class="number">${{ (valuation.risk_adjusted_npv / 1000000) | round(2) }}m</td>
+            <td>Probability-weighted</td>
+        </tr>
+        {% endif %}
+        {% if valuation.max_acquisition_price %}
+        <tr>
+            <td>Max Acquisition Price</td>
+            <td class="number">${{ (valuation.max_acquisition_price / 1000000) | round(2) }}m</td>
+            <td>At {{ (assumptions.valuation.acquisition_hurdle_rate * 100) | round(1) }}% hurdle</td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+<h2>Financing Structure</h2>
+<div class="two-columns">
+    <div class="column">
+        <h3>Debt Terms</h3>
+        <table>
+            <tr>
+                <td><strong>Senior Debt</strong></td>
+                <td class="number">${{ (summary.senior_debt / 1000000) | round(1) }}m</td>
+            </tr>
+            <tr>
+                <td><strong>Interest Rate</strong></td>
+                <td class="number">{{ (financing.interest_rate * 100) | round(2) }}%</td>
+            </tr>
+            <tr>
+                <td><strong>Tenor</strong></td>
+                <td class="number">{{ financing.tenor_years }} years</td>
+            </tr>
+            <tr>
+                <td><strong>Amortization</strong></td>
+                <td class="number">{{ financing.amortization }}</td>
+            </tr>
+            <tr>
+                <td><strong>Target DSCR</strong></td>
+                <td class="number">{{ financing.target_dscr }}x</td>
+            </tr>
+            <tr>
+                <td><strong>Min LLCR</strong></td>
+                <td class="number">{{ financing.min_llcr }}x</td>
+            </tr>
+            <tr>
+                <td><strong>Max LTC</strong></td>
+                <td class="number">{{ (financing.max_ltc * 100) | round(0) | int }}%</td>
+            </tr>
+        </table>
+    </div>
+    <div class="column">
+        <h3>Debt Sizing</h3>
+        <p><strong>Binding Constraint:</strong> {{ summary.binding_debt_constraint or 'N/A' }}</p>
+        <table>
+            {% for constraint, capacity in summary.debt_capacity_by_constraint.items() %}
+            <tr>
+                <td>{{ constraint }}</td>
+                <td class="number">{% if capacity %}${{ (capacity / 1000000) | round(1) }}m{% else %}N/A{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<h2>Model Checks</h2>
+{% set checks = model_result.checks %}
+{% set all_passed = checks | selectattr('passed') | list | length == checks | length %}
+
+<div class="callout {% if all_passed %}callout-success{% else %}callout-warning{% endif %}">
+    <strong>Status:</strong> {% if all_passed %}All model checks passed{% else %}Some checks require attention{% endif %}
+</div>
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Check</th>
+            <th>Status</th>
+            <th class="number">Difference</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for check in checks %}
+        <tr>
+            <td>{{ check.description }}</td>
+            <td>{% if check.passed %}<span class="risk-indicator risk-low">PASS</span>{% else %}<span class="risk-indicator risk-high">FAIL</span>{% endif %}</td>
+            <td class="number">{{ check.difference | round(2) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use GridGate in research, please cite it as below. Cite any imported datasets (e.g. LBNL Queued Up) separately according to their own licences."
+title: "GridGate: Open-Source BESS Development Risk & Capital Allocation Platform"
+type: software
+authors:
+  - alias: jackblackshat
+version: 0.1.0
+date-released: 2026-12-09
+license: Apache-2.0
+repository-code: "https://github.com/jackblackshat/GridGate"
+keywords:
+  - battery energy storage
+  - project finance
+  - interconnection
+  - debt sizing
+  - infrastructure investment

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        {% include 'styles.css' %}
+    </style>
+</head>
+<body>
+    {% if config.draft_watermark %}
+    <div class="watermark">DRAFT</div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    <footer class="document-footer">
+        <div class="footer-left">
+            {{ config.company_name }} | {{ project.code }}
+        </div>
+        <div class="footer-center">
+            {% if config.confidentiality_notice %}
+            {{ config.confidentiality_notice }}
+            {% else %}
+            Confidential
+            {% endif %}
+        </div>
+        <div class="footer-right">
+            Generated {{ generated_at[:10] }}
+        </div>
+    </footer>
+</body>
+</html>

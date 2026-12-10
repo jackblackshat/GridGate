@@ -1,0 +1,48 @@
+# GridGate local stack: PostgreSQL + FastAPI backend + Next.js frontend.
+# Usage: cp .env.example .env && docker compose up --build
+# Then open http://localhost:3000 (API docs: http://localhost:8000/docs)
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gridgate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gridgate_local_only}
+      POSTGRES_DB: ${POSTGRES_DB:-gridgate}
+    volumes:
+      - gridgate_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gridgate} -d ${POSTGRES_DB:-gridgate}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    # Not published to the host by default; uncomment to inspect with psql.
+    # ports: ["5432:5432"]
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-gridgate}:${POSTGRES_PASSWORD:-gridgate_local_only}@db:5432/${POSTGRES_DB:-gridgate}
+      GRIDGATE_DEMO_MODE: ${GRIDGATE_DEMO_MODE:-true}
+      GRIDGATE_CORS_ORIGINS: http://localhost:3000
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - gridgate_files:/app/data
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8000
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  gridgate_db:
+  gridgate_files:

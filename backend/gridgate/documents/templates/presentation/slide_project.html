@@ -1,0 +1,102 @@
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-title">Project Summary</div>
+    </div>
+
+    <div class="slide-content">
+        <div class="two-columns">
+            <div class="column">
+                <h3>Project Details</h3>
+                <table>
+                    <tr>
+                        <td><strong>Project Name</strong></td>
+                        <td>{{ project.name }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Project Code</strong></td>
+                        <td>{{ project.code }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Developer</strong></td>
+                        <td>{{ project.developer or 'Not specified' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Technology</strong></td>
+                        <td>{{ project.technology }} ({{ project.chemistry or 'LFP' }})</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Stage</strong></td>
+                        <td>{{ project.stage_label }}</td>
+                    </tr>
+                </table>
+
+                <h3 style="margin-top: 24pt;">Technical Specs</h3>
+                <table>
+                    <tr>
+                        <td><strong>Power</strong></td>
+                        <td>{{ project.power_mw | round(1) }} MW</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Energy</strong></td>
+                        <td>{{ project.energy_mwh | round(1) }} MWh</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Duration</strong></td>
+                        <td>{{ project.duration_hours | round(1) }} hours</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Efficiency</strong></td>
+                        <td>{{ (assumptions.technical.round_trip_efficiency * 100) | round(0) | int }}%</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="column">
+                <h3>Location</h3>
+                <table>
+                    <tr>
+                        <td><strong>State</strong></td>
+                        <td>{{ project.state or 'Not specified' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>County</strong></td>
+                        <td>{{ project.county or 'Not specified' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Market/ISO</strong></td>
+                        <td>{{ project.market or 'Not specified' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>POI</strong></td>
+                        <td>{{ project.point_of_interconnection or 'Not specified' }}</td>
+                    </tr>
+                </table>
+
+                <h3 style="margin-top: 24pt;">Timeline</h3>
+                <table>
+                    <tr>
+                        <td><strong>Dev. Remaining</strong></td>
+                        <td>{{ assumptions.schedule.development_months_remaining }} months</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Construction</strong></td>
+                        <td>{{ assumptions.schedule.construction_months }} months</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Expected COD</strong></td>
+                        <td>{{ model_result.summary.cod_date }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Operating Life</strong></td>
+                        <td>{{ assumptions.schedule.operating_life_years }} years</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-footer">
+        <div>{{ project.code }}</div>
+        <div>Confidential</div>
+        <div>Slide 3</div>
+    </div>
+</div>

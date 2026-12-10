@@ -1,0 +1,122 @@
+<h1>Executive Summary</h1>
+
+<p>
+    {{ project.name }} is a {{ project.power_mw | round(1) }} MW / {{ project.energy_mwh | round(1) }} MWh
+    battery energy storage system located in {{ project.state }}{% if project.market %} ({{ project.market }} market){% endif %}.
+    The project is currently in the <strong>{{ project.stage_label }}</strong> stage of development.
+</p>
+
+{% set summary = model_result.summary %}
+{% set valuation = model_result.valuation %}
+
+<div class="metrics-table">
+    <div class="metrics-row">
+        <div class="metric-box">
+            <div class="metric-label">Equity IRR</div>
+            <div class="metric-value {% if summary.equity_irr and summary.equity_irr >= 0.12 %}positive{% elif summary.equity_irr and summary.equity_irr < 0.08 %}negative{% endif %}">
+                {% if summary.equity_irr %}{{ (summary.equity_irr * 100) | round(1) }}%{% else %}N/A{% endif %}
+            </div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">Project NPV</div>
+            <div class="metric-value {% if summary.project_npv >= 0 %}positive{% else %}negative{% endif %}">
+                ${{ (summary.project_npv / 1000000) | round(1) }}m
+            </div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">Senior Debt</div>
+            <div class="metric-value">
+                ${{ (summary.senior_debt / 1000000) | round(1) }}m
+            </div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">Min DSCR</div>
+            <div class="metric-value {% if summary.min_annual_dscr and summary.min_annual_dscr >= 1.3 %}positive{% elif summary.min_annual_dscr and summary.min_annual_dscr < 1.1 %}negative{% endif %}">
+                {% if summary.min_annual_dscr %}{{ summary.min_annual_dscr | round(2) }}x{% else %}N/A{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>Investment Highlights</h3>
+<ul>
+    <li><strong>Project Capacity:</strong> {{ project.power_mw | round(1) }} MW power capacity with
+        {{ project.duration_hours | round(1) }}-hour storage duration ({{ project.energy_mwh | round(1) }} MWh)</li>
+    <li><strong>Total Project Cost:</strong> ${{ (summary.total_uses / 1000000) | round(1) }}m
+        (${{ (summary.total_uses / project.power_mw / 1000) | round(0) | int }}/kW installed)</li>
+    <li><strong>Capital Structure:</strong> {{ ((summary.senior_debt / summary.total_uses) * 100) | round(0) | int }}% debt /
+        {{ ((1 - summary.senior_debt / summary.total_uses) * 100) | round(0) | int }}% equity</li>
+    <li><strong>Expected COD:</strong> {{ summary.cod_date }}</li>
+    {% if valuation.probability_of_cod %}
+    <li><strong>Probability of COD:</strong> {{ (valuation.probability_of_cod * 100) | round(0) | int }}%</li>
+    {% endif %}
+</ul>
+
+<h3>Key Return Metrics</h3>
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Metric</th>
+            <th class="number">Value</th>
+            <th>Notes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Project IRR</td>
+            <td class="number">{% if summary.project_irr %}{{ (summary.project_irr * 100) | round(2) }}%{% else %}N/A{% endif %}</td>
+            <td>Unlevered, before debt service</td>
+        </tr>
+        <tr>
+            <td>Equity IRR</td>
+            <td class="number">{% if summary.equity_irr %}{{ (summary.equity_irr * 100) | round(2) }}%{% else %}N/A{% endif %}</td>
+            <td>Levered return to equity investors</td>
+        </tr>
+        <tr>
+            <td>Project NPV</td>
+            <td class="number">${{ (summary.project_npv / 1000000) | round(2) }}m</td>
+            <td>At project discount rate</td>
+        </tr>
+        <tr>
+            <td>Equity NPV</td>
+            <td class="number">${{ (summary.equity_npv / 1000000) | round(2) }}m</td>
+            <td>At equity discount rate</td>
+        </tr>
+        <tr>
+            <td>Equity MOIC</td>
+            <td class="number">{% if summary.equity_moic %}{{ summary.equity_moic | round(2) }}x{% else %}N/A{% endif %}</td>
+            <td>Multiple on invested capital</td>
+        </tr>
+        {% if valuation.risk_adjusted_npv %}
+        <tr class="total">
+            <td>Risk-Adjusted NPV</td>
+            <td class="number">${{ (valuation.risk_adjusted_npv / 1000000) | round(2) }}m</td>
+            <td>Probability-weighted valuation</td>
+        </tr>
+        {% endif %}
+    </tbody>
+</table>
+
+{% if risk_score %}
+<h3>Risk Assessment Summary</h3>
+<div class="two-columns">
+    <div class="column">
+        <div class="callout callout-{% if risk_score.risk_level == 'low' %}success{% elif risk_score.risk_level == 'medium' %}info{% elif risk_score.risk_level == 'high' %}warning{% else %}danger{% endif %}">
+            <strong>Risk Level:</strong>
+            <span class="risk-indicator risk-{{ risk_score.risk_level }}">{{ risk_score.risk_level | upper }}</span>
+            <br>
+            <strong>Overall Score:</strong> {{ risk_score.overall_score | round(0) | int }}/100
+            <br>
+            <strong>Probability of Completion:</strong> {{ (risk_score.probability_of_completion * 100) | round(0) | int }}%
+        </div>
+    </div>
+    <div class="column">
+        <p><strong>Key Risk Factors:</strong></p>
+        <ul>
+            {% for driver in risk_score.drivers[:3] %}
+            <li>{{ driver.factor }}: {{ driver.score | round(0) | int }}/100</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}

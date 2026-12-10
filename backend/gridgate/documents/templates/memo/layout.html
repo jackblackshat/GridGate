@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% include 'memo/cover.html' %}
+
+<div class="section-break">
+{% include 'memo/executive_summary.html' %}
+</div>
+
+{% if 'project_overview' in sections or not sections %}
+<div class="section-break">
+{% include 'memo/project_overview.html' %}
+</div>
+{% endif %}
+
+{% if 'financial_summary' in sections or not sections %}
+<div class="section-break">
+{% include 'memo/financial_summary.html' %}
+</div>
+{% endif %}
+
+{% if 'sources_and_uses' in sections or not sections %}
+<div class="section-break">
+{% include 'memo/sources_uses.html' %}
+</div>
+{% endif %}
+
+{% if 'credit_metrics' in sections or not sections %}
+<div class="section-break">
+{% include 'memo/credit_metrics.html' %}
+</div>
+{% endif %}
+
+{% if 'cash_flow_projections' in sections or not sections %}
+<div class="section-break">
+{% include 'memo/cash_flows.html' %}
+</div>
+{% endif %}
+
+{% if 'risk_assessment' in sections or not sections %}
+<div class="section-break">
+{% include 'memo/risk_assessment.html' %}
+</div>
+{% endif %}
+
+{% if 'scenario_sensitivity' in sections or not sections %}
+<div class="section-break">
+{% include 'memo/scenarios.html' %}
+</div>
+{% endif %}
+
+{% if 'appendix_assumptions' in sections or not sections %}
+<div class="section-break">
+{% include 'memo/appendix.html' %}
+</div>
+{% endif %}
+
+<div class="disclaimer">
+    <strong>Important Notice:</strong> This Investment Memorandum is prepared for internal use and
+    authorized recipients only. The analysis is based on stated assumptions and does not constitute
+    investment, tax, or legal advice. Financial projections are estimates based on current information
+    and are subject to change. Past performance is not indicative of future results. Recipients should
+    conduct their own due diligence before making investment decisions.
+    {% if project.is_synthetic %}
+    <br><br>
+    <strong>Data Notice:</strong> This document was generated using synthetic demonstration data.
+    All values are illustrative and do not represent actual market conditions or project characteristics.
+    {% endif %}
+</div>
+{% endblock %}

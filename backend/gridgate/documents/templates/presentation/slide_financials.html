@@ -1,0 +1,85 @@
+{% set summary = model_result.summary %}
+{% set valuation = model_result.valuation %}
+
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-title">Financial Overview</div>
+    </div>
+
+    <div class="slide-content">
+        <div class="two-columns">
+            <div class="column">
+                <h3>Return Metrics</h3>
+                <table class="financial">
+                    <tr>
+                        <td>Project IRR</td>
+                        <td class="number"><strong>{% if summary.project_irr %}{{ (summary.project_irr * 100) | round(2) }}%{% else %}N/A{% endif %}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Equity IRR</td>
+                        <td class="number"><strong>{% if summary.equity_irr %}{{ (summary.equity_irr * 100) | round(2) }}%{% else %}N/A{% endif %}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Project NPV</td>
+                        <td class="number"><strong>${{ (summary.project_npv / 1000000) | round(1) }}m</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Equity NPV</td>
+                        <td class="number"><strong>${{ (summary.equity_npv / 1000000) | round(1) }}m</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Equity MOIC</td>
+                        <td class="number"><strong>{% if summary.equity_moic %}{{ summary.equity_moic | round(2) }}x{% else %}N/A{% endif %}</strong></td>
+                    </tr>
+                    {% if valuation.risk_adjusted_npv %}
+                    <tr class="total">
+                        <td>Risk-Adj NPV</td>
+                        <td class="number"><strong>${{ (valuation.risk_adjusted_npv / 1000000) | round(1) }}m</strong></td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+            <div class="column">
+                <h3>Financing Terms</h3>
+                <table class="financial">
+                    <tr>
+                        <td>Total Project Cost</td>
+                        <td class="number">${{ (summary.total_uses / 1000000) | round(1) }}m</td>
+                    </tr>
+                    <tr>
+                        <td>Senior Debt</td>
+                        <td class="number">${{ (summary.senior_debt / 1000000) | round(1) }}m</td>
+                    </tr>
+                    <tr>
+                        <td>Equity Required</td>
+                        <td class="number">${{ ((summary.total_uses - summary.senior_debt) / 1000000) | round(1) }}m</td>
+                    </tr>
+                    <tr>
+                        <td>Gearing</td>
+                        <td class="number">{{ ((summary.senior_debt / summary.total_uses) * 100) | round(0) | int }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Interest Rate</td>
+                        <td class="number">{{ (assumptions.financing.interest_rate * 100) | round(2) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Debt Tenor</td>
+                        <td class="number">{{ assumptions.financing.tenor_years }} years</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        {% if config.include_charts and charts.irr_waterfall %}
+        <div class="chart-container" style="margin-top: 24pt;">
+            <img src="{{ charts.irr_waterfall }}" alt="Return Profile" style="max-height: 180pt;">
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="slide-footer">
+        <div>{{ project.code }}</div>
+        <div>Confidential</div>
+        <div>Slide 4</div>
+    </div>
+</div>

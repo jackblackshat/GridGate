@@ -1,0 +1,35 @@
+<div class="cover-page">
+    <div class="cover-logo">{{ config.company_name | upper }}</div>
+
+    <div class="cover-title">Investment Memorandum</div>
+    <div class="cover-subtitle">{{ project.name }}</div>
+
+    <div class="cover-meta">
+        <p><strong>Project Code:</strong> {{ project.code }}</p>
+        <p><strong>Capacity:</strong> {{ project.power_mw | round(1) }} MW / {{ project.energy_mwh | round(1) }} MWh
+            ({{ project.duration_hours | round(1) }}-hour duration)</p>
+        <p><strong>Location:</strong> {{ project.state }}{% if project.county %}, {{ project.county }}{% endif %}
+            {% if project.market %} ({{ project.market }}){% endif %}</p>
+        <p><strong>Development Stage:</strong> {{ project.stage_label }}</p>
+        <p><strong>Model Version:</strong> v{{ model_version.version }} - {{ model_version.label }}</p>
+        <p><strong>Date:</strong> {{ generated_at[:10] }}</p>
+    </div>
+
+    {% if config.confidentiality_notice %}
+    <div class="cover-confidential">
+        {{ config.confidentiality_notice }}
+    </div>
+    {% else %}
+    <div class="cover-confidential">
+        <strong>Confidential</strong><br>
+        This document contains proprietary information and is intended solely for the use of authorized
+        recipients. Do not distribute without permission.
+    </div>
+    {% endif %}
+
+    {% if project.is_synthetic %}
+    <div class="synthetic-warning" style="margin-top: 24pt;">
+        <strong>Synthetic Data:</strong> This project uses demonstration data. {{ project.data_label }}
+    </div>
+    {% endif %}
+</div>

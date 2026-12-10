@@ -1,0 +1,187 @@
+<h1>Risk Assessment</h1>
+
+{% if risk_score %}
+
+<h2>Overall Risk Profile</h2>
+
+<div class="metrics-table">
+    <div class="metrics-row">
+        <div class="metric-box">
+            <div class="metric-label">Risk Score</div>
+            <div class="metric-value">{{ risk_score.overall_score | round(0) | int }}/100</div>
+            <div class="metric-unit">
+                <span class="risk-indicator risk-{{ risk_score.risk_level }}">{{ risk_score.risk_level | upper }}</span>
+            </div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">Probability of Completion</div>
+            <div class="metric-value {% if risk_score.probability_of_completion >= 0.7 %}positive{% elif risk_score.probability_of_completion < 0.5 %}negative{% endif %}">
+                {{ (risk_score.probability_of_completion * 100) | round(0) | int }}%
+            </div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">Probability of Withdrawal</div>
+            <div class="metric-value {% if risk_score.probability_of_withdrawal <= 0.3 %}positive{% elif risk_score.probability_of_withdrawal > 0.5 %}negative{% endif %}">
+                {{ (risk_score.probability_of_withdrawal * 100) | round(0) | int }}%
+            </div>
+        </div>
+        <div class="metric-box">
+            <div class="metric-label">Expected Delay</div>
+            <div class="metric-value">{{ risk_score.expected_delay_months | round(0) | int }} months</div>
+        </div>
+    </div>
+</div>
+
+{% if config.include_charts and charts.risk_drivers %}
+<div class="chart-container">
+    <img src="{{ charts.risk_drivers }}" alt="Risk Drivers">
+    <div class="chart-caption">Figure: Contribution to Overall Risk Score</div>
+</div>
+{% endif %}
+
+<h2>Risk Drivers</h2>
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Factor</th>
+            <th class="number">Score (0-100)</th>
+            <th class="number">Weight</th>
+            <th class="number">Contribution</th>
+            <th>Detail</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for driver in risk_score.drivers %}
+        <tr>
+            <td>{{ driver.factor }}</td>
+            <td class="number {% if driver.score < 40 %}positive{% elif driver.score > 70 %}negative{% endif %}">
+                {{ driver.score | round(0) | int }}
+            </td>
+            <td class="number">{{ (driver.weight * 100) | round(0) | int }}%</td>
+            <td class="number">{{ (driver.score * driver.weight) | round(1) }}</td>
+            <td>{{ driver.detail }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="total">
+            <td><strong>Overall Score</strong></td>
+            <td class="number"><strong>{{ risk_score.overall_score | round(0) | int }}</strong></td>
+            <td class="number"><strong>100%</strong></td>
+            <td class="number"><strong>{{ risk_score.overall_score | round(1) }}</strong></td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+{% else %}
+
+<div class="callout callout-warning">
+    <strong>Risk Assessment Not Available:</strong> Risk scoring requires project data that is not
+    available for this model version.
+</div>
+
+{% endif %}
+
+<h2>Development Risk Factors</h2>
+
+{% set valuation = model_result.valuation %}
+
+<table class="financial">
+    <thead>
+        <tr>
+            <th>Risk Category</th>
+            <th>Assessment</th>
+            <th>Mitigation</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Interconnection Risk</strong></td>
+            <td>
+                {% if project.queue_status %}
+                Queue Status: {{ project.queue_status }}<br>
+                {% endif %}
+                Stage: {{ project.stage_label }}
+            </td>
+            <td>Monitor queue position; engage with ISO/utility; maintain study compliance</td>
+        </tr>
+        <tr>
+            <td><strong>Permitting Risk</strong></td>
+            <td>
+                {% if project.stage == 'permitting' %}
+                Currently in permitting phase
+                {% elif project.stage in ['construction', 'commissioning', 'commercial_operation', 'operating_asset'] %}
+                Permits secured
+                {% else %}
+                Pre-permitting stage
+                {% endif %}
+            </td>
+            <td>Early engagement with local authorities; environmental assessment; community outreach</td>
+        </tr>
+        <tr>
+            <td><strong>Construction Risk</strong></td>
+            <td>
+                {{ assumptions.schedule.construction_months }} month build period<br>
+                Contingency: {{ (assumptions.construction.contingency_pct_of_epc * 100) | round(0) | int }}%
+            </td>
+            <td>EPC contract with LDs; fixed price; experienced contractor; milestone payments</td>
+        </tr>
+        <tr>
+            <td><strong>Technology Risk</strong></td>
+            <td>
+                {{ project.technology }}<br>
+                Chemistry: {{ project.chemistry or 'LFP' }}
+            </td>
+            <td>Proven technology; manufacturer warranties; performance guarantees; O&M agreement</td>
+        </tr>
+        <tr>
+            <td><strong>Market/Revenue Risk</strong></td>
+            <td>
+                {{ (assumptions.revenue.contracted_share * 100) | round(0) | int }}% contracted<br>
+                {{ assumptions.revenue.contract_tenor_years }}-year contract
+            </td>
+            <td>Contract revenue provides base; merchant haircut applied; monitor market conditions</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Development Valuation Scenarios</h2>
+
+<p>
+    The model uses a two-branch valuation framework to account for development risk:
+</p>
+
+<div class="two-columns">
+    <div class="column">
+        <h3>Success Scenario ({{ (valuation.probability_of_cod * 100) | round(0) | int }}% probability)</h3>
+        <ul>
+            <li>Project reaches COD</li>
+            <li>NPV: ${{ (model_result.summary.project_npv / 1000000) | round(2) }}m</li>
+            <li>Full value realization</li>
+        </ul>
+    </div>
+    <div class="column">
+        <h3>Withdrawal Scenario ({{ ((1 - valuation.probability_of_cod) * 100) | round(0) | int }}% probability)</h3>
+        <ul>
+            <li>Project does not reach COD</li>
+            <li>Partial recovery of deposits</li>
+            <li>Loss: ${{ (capital_at_risk.loss_if_withdrawn_today / 1000000) | round(2) }}m</li>
+        </ul>
+    </div>
+</div>
+
+<div class="callout callout-info">
+    <strong>Risk-Adjusted NPV:</strong> ${{ (valuation.risk_adjusted_npv / 1000000) | round(2) }}m
+    <br>
+    <em>Calculated as: ({{ (valuation.probability_of_cod * 100) | round(0) | int }}% × Success NPV) + ({{ ((1 - valuation.probability_of_cod) * 100) | round(0) | int }}% × Withdrawal NPV)</em>
+</div>
+
+<h2>Key Risk Mitigants</h2>
+
+<ul>
+    <li><strong>Contracted Revenue:</strong> {{ (assumptions.revenue.contracted_share * 100) | round(0) | int }}% of capacity under long-term tolling agreement reduces merchant exposure</li>
+    <li><strong>Debt Service Reserve:</strong> {{ assumptions.financing.dsra_months }} months of forward debt service coverage</li>
+    <li><strong>Conservative Sizing:</strong> Debt sized to {{ assumptions.financing.target_dscr }}x DSCR covenant with {{ (assumptions.financing.max_ltc * 100) | round(0) | int }}% maximum LTC</li>
+    <li><strong>Contingency:</strong> {{ (assumptions.construction.contingency_pct_of_epc * 100) | round(0) | int }}% construction contingency included in budget</li>
+    <li><strong>Merchant Haircut:</strong> {{ (assumptions.revenue.merchant_haircut * 100) | round(0) | int }}% discount applied to merchant revenue projections</li>
+</ul>
