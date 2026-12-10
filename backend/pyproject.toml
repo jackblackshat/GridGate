@@ -2,7 +2,7 @@
 name = "gridgate"
 version = "0.1.0"
 description = "GridGate backend: BESS development risk, project finance and capital allocation engine and API"
-readme = "../README.md"
+readme = "README.md"
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.12"
 dependencies = [

@@ -1,5 +1,22 @@
 # GridGate
 
+## Run with Claude
+
+Copy this prompt to Claude to get started:
+
+```
+Clone and run GridGate locally:
+1. git clone https://github.com/jackblackshat/GridGate.git && cd GridGate
+2. cp .env.example .env
+3. Start backend: cd backend && python -m venv .venv && source .venv/bin/activate && pip install -e . && uvicorn gridgate.main:app --port 8000
+4. Start frontend (new terminal): cd frontend && npm ci && npm run dev
+5. Open http://localhost:3000
+
+Or with Docker: docker compose up --build
+```
+
+---
+
 **BESS Development Risk & Capital Allocation Platform**, open-source software for evaluating
 utility-scale battery storage development projects: development capital at risk, project-finance
 underwriting, debt sizing, development-stage valuation and (planned) interconnection-risk analytics
@@ -95,7 +112,7 @@ Open http://localhost:3000. The frontend proxies `/api/*` to `BACKEND_URL` (defa
    backend engine without saving, *Save as new version* stores an immutable version and runs it. Projects
    without a model start from a template whose ATB-derived values carry provenance and whose other values are
    flagged as illustrative placeholders.
-5. **Reports**: Excel model and monthly CSV per project.
+5. **Reports**: Excel model, monthly CSV, Investment Memo (PDF) and IC Presentation (PPTX) per project.
 
 ### Financial model execution via the API
 
@@ -168,7 +185,7 @@ Full conventions and formulas: [docs/METHODOLOGY.md](docs/METHODOLOGY.md). Key l
 * Single senior facility; no cash sweep, grace period, floating rate or refinancing yet.
 * Tax is simplified (unlevered, straight-line, no credits) and off by default.
 * No dispatch model: merchant revenue must be supplied as a net forecast.
-* Investment memo, IC deck, Monte Carlo, portfolio optimisation and queue analytics are not built yet.
+* Monte Carlo, portfolio optimisation and queue analytics are not built yet.
 * Results are model estimates from stated assumptions, not appraisals, not bankability opinions, and not
   investment, tax or legal advice.
 
